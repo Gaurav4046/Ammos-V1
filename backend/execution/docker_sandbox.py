@@ -138,6 +138,12 @@ class DockerSandboxRunner:
             script_path = os.path.join(tmp_dir, "sandboxed_script.py")
             with open(script_path, "w", encoding="utf-8") as f:
                 f.write(code)
+            try:
+                # Allow non-root container UID (e.g. 1000:1000) to traverse /app:ro and read script on Linux
+                os.chmod(tmp_dir, 0o755)
+                os.chmod(script_path, 0o644)
+            except OSError:
+                pass
 
             # 2. Check if live Docker Daemon is available
             if self.is_docker_available():

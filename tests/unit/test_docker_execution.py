@@ -62,6 +62,7 @@ def test_forbidden_command_and_socket_blocking():
 def test_successful_sandbox_execution_stdout_stderr_exit_code():
     """Verify execution captures stdout, stderr, and exit code when dev host fallback is permitted."""
     runner = DockerSandboxRunner(allow_host_fallback=True)
+    runner.is_docker_available = lambda: False
 
     # Successful Python Code
     code_ok = "import sys\nprint('HELLO_SANDBOX')\nsys.stderr.write('WARN_LOG\\n')\nsys.exit(0)"
@@ -84,6 +85,7 @@ def test_successful_sandbox_execution_stdout_stderr_exit_code():
 def test_timeout_enforcement():
     """Verify execution times out safely if script exceeds timeout_seconds limit."""
     runner = DockerSandboxRunner(timeout_seconds=0.1, allow_host_fallback=True)
+    runner.is_docker_available = lambda: False
     infinite_code = "import time\ntime.sleep(2)"
 
     res = runner.execute_code(infinite_code)
