@@ -1,0 +1,229 @@
+{
+  "real_opportunity": {
+    "id": "norm_623696f72488",
+    "source": "API",
+    "provider": "remoteok",
+    "title": "YOUR JOB DESCRIPTION HERE",
+    "description": "OUR JOB LISTINGS<br><br>Compucorp is always looking for talented employees to add to our team. Take a look at our current open positions. Keep checking back new posts are added frequently.<br><br><strong><em><strong>YOUR JOB DESCRIPTION HERE<br><br></strong></em></strong>I am text block. Click edit button to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.<br><br><strong><em><strong>YOUR JOB DESCRIPTIO",
+    "budget": 3000.0,
+    "skills": [
+      "Python",
+      "Remote"
+    ],
+    "category": "PYTHON_AUTOMATION",
+    "deadline": null,
+    "risk_score": 0.2,
+    "profit_score": 0.0,
+    "priority_score": 50.0,
+    "confidence_score": 0.7,
+    "discovery_time": "2026-08-09T14:37:29.783581+00:00",
+    "raw_metadata": {
+      "job_id": "1136336",
+      "url": "https://remoteOK.com/remote-jobs/remote-your-job-description-here-compucorp-inc-1136336"
+    },
+    "normalized_metadata": {
+      "connector": "remoteok",
+      "fetched_live": true
+    }
+  },
+  "decision_result": {
+    "decision": "AUTO_ACCEPT",
+    "primary_reason": "Highly Profitable (100.0% Margin, $2,999.00 Profit, 88.3% AI Automated)",
+    "decision_explanation": "Project 'YOUR JOB DESCRIPTION HERE' evaluated across domain 'PROGRAMMING'. AI Automation: 88.3%. Revenue: $3,000.00, Internal Cost: $1.00, Net Profit: $2,999.00 (100.0% margin). Strategic CEO Score: 78.75/100. Decision: AUTO_ACCEPT.",
+    "stated_budget_usd": 3000.0,
+    "decomposition": {
+      "project_title": "YOUR JOB DESCRIPTION HERE",
+      "detected_domain": "PROGRAMMING",
+      "capabilities": [
+        {
+          "name": "PYTHON_CODING",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.6,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "API_INTEGRATION",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.5,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "CLIENT_DELIVERY_PACKAGING",
+          "domain": "OPERATIONS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 95.0,
+          "estimated_human_hours": 0.05,
+          "estimated_ai_hours": 0.15,
+          "ai_token_cost_usd": 0.05,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        }
+      ],
+      "total_human_hours": 0.45,
+      "total_ai_hours": 1.25,
+      "overall_automation_pct": 88.3,
+      "estimated_delivery_time_hours": 1.7,
+      "total_internal_cost_usd": 16.4,
+      "capabilities_available_count": 3,
+      "capabilities_missing_count": 0,
+      "buildable_capabilities_count": 3
+    },
+    "commercials": {
+      "revenue_usd": 3000.0,
+      "internal_cost_usd": 1.0,
+      "net_profit_usd": 2999.0,
+      "profit_margin_pct": 99.97,
+      "portfolio_value_score": 60.0,
+      "reputation_value_score": 95.0,
+      "template_reusability_score": 95.0,
+      "learning_value_score": 50.0,
+      "upsell_potential_score": 90.0,
+      "composite_ceo_growth_score": 78.75
+    },
+    "estimated_human_hours": 0.45,
+    "estimated_ai_hours": 1.25,
+    "overall_automation_pct": 88.3,
+    "delivery_turnaround_hours": 1.7,
+    "quality_assurance_target": 95.0,
+    "expected_client_satisfaction": 98.0,
+    "requires_level4_ceo_gate": false
+  },
+  "proposal_doc": {
+    "executive_summary": "We propose an autonomous Python automation workflow for 'Enterprise Proposal: YOUR JOB DESCRIPTION HERE', eliminating manual effort and guaranteeing high-throughput data processing.",
+    "client_understanding": "We understand your operational requirement to automate workflows. Summary: Technical proposal for Enterprise Proposal: YOUR JOB DESCRIPTION HERE",
+    "scope": "Technical proposal for Enterprise Proposal: YOUR JOB DESCRIPTION HERE",
+    "deliverables": [
+      "AsyncIO Pipeline",
+      "FastAPI REST API",
+      "Docker Setup"
+    ],
+    "milestones": [
+      {
+        "phase": "Phase 1: Architecture & Foundation",
+        "schedule": "Week 1",
+        "payment_percent": 30,
+        "amount": 1035.0
+      },
+      {
+        "phase": "Phase 2: Core Microservices & UI Implementation",
+        "schedule": "Week 2-3",
+        "payment_percent": 40,
+        "amount": 1380.0
+      },
+      {
+        "phase": "Phase 3: QA Validation, Testing & Final Delivery",
+        "schedule": "Week 4",
+        "payment_percent": 30,
+        "amount": 1035.0
+      }
+    ],
+    "timeline": "Estimated project duration: 2.5 business days (20.0 total effort hours).",
+    "pricing": {
+      "base_price": 3450.0,
+      "hourly_rate": 50.0,
+      "discount": 0.0,
+      "final_price": 3450.0,
+      "negotiation_tiers": {
+        "EXPRESS": {
+          "price": 4312.5,
+          "timeline": "Fast-track 50% faster delivery",
+          "includes": "Priority worker assignment & 24/7 support"
+        },
+        "STANDARD": {
+          "price": 3450.0,
+          "timeline": "Standard schedule",
+          "includes": "Complete WBS scope & 30-day warranty"
+        },
+        "ECONOMY": {
+          "price": 2932.5,
+          "timeline": "Extended delivery (+40% time)",
+          "includes": "Core deliverables only, email support"
+        }
+      }
+    },
+    "profit": {
+      "estimated_cost": 1200.0,
+      "estimated_profit": 2250.0,
+      "margin_percent": 65.22
+    },
+    "risk": {
+      "risk_level": "LOW",
+      "risk_score": 0.2,
+      "mitigation": "Sandboxed execution, 100% automated test coverage, and Telegram CEO approval gating."
+    },
+    "assumptions": [
+      "Automation scripts will run in sandboxed Docker containers.",
+      "Target site structure remains consistent during development phase."
+    ],
+    "exclusions": [
+      "CAPTCHA solver third-party API subscription credits.",
+      "Proxy infrastructure costs."
+    ],
+    "questions": [
+      "What is your target go-live deadline for initial user testing?",
+      "Are there any specific third-party API integrations or compliance requirements?"
+    ],
+    "terms": [
+      "50% upfront deposit upon proposal acceptance, 50% upon final delivery.",
+      "Includes 30-day post-delivery bug-fix warranty.",
+      "Client receives full proprietary rights to all code and deliverables upon final payment."
+    ],
+    "call_to_action": "To proceed, approve this proposal card to authorize immediate milestone kickoff."
+  },
+  "action_card_details": {
+    "PLATFORM": "RemoteOK Job Board",
+    "PROJECT": "YOUR JOB DESCRIPTION HERE",
+    "PROJECT_URL": "https://remoteOK.com/remote-jobs/remote-your-job-description-here-compucorp-inc-1136336",
+    "CLIENT_IDENTIFIER": "remoteok_job_1136336",
+    "WHY_AMMOS_CANNOT_SUBMIT_DIRECTLY": "RemoteOK requires applying through employer-specific external application web forms or email protocols. Direct OAuth API POST submission is unconfigured.",
+    "EXACT_OWNER_ACTION_REQUIRED": {
+      "STEP_1": "Click and open the target job posting URL in your browser: https://remoteOK.com/remote-jobs/remote-your-job-description-here-compucorp-inc-1136336",
+      "STEP_2": "Click the 'Apply for this position' button on the RemoteOK posting page.",
+      "STEP_3": "Paste the AMMOS-prepared proposal text into the application message box.",
+      "STEP_4": "Click Submit on the employer form, then return to AMMOS and confirm 'Submitted'."
+    },
+    "WHAT_TEXT_AMMOS_HAS_PREPARED": "PROPOSAL FOR: YOUR JOB DESCRIPTION HERE\nTARGET BUDGET: $3000.00\n\nMESSAGE:\nHi! I reviewed your project 'YOUR JOB DESCRIPTION HERE' and prepared a technical delivery proposal.\n\nEXECUTIVE PROPOSAL:\nWe propose an autonomous Python automation workflow for 'Enterprise Proposal: YOUR JOB DESCRIPTION HERE', eliminating manual effort and guaranteeing high-throughput data processing.\n\nSCOPE OF WORK:\nTechnic...",
+    "WHAT_FILES_AMMOS_HAS_PREPARED": [
+      "AMMOS_Executive_Proposal.pdf",
+      "Technical_Architecture_Diagram.png",
+      "QA_Audit_Certificate.json"
+    ],
+    "WHAT_INFORMATION_OWNER_MUST_ENTER": "Owner Name & Contact Email on employer web form.",
+    "WHAT_BUTTON_ACTION_OWNER_MUST_PERFORM": "Click 'Submit Application' on employer application page.",
+    "HOW_AMMOS_KNOWS_SUBMISSION_IS_COMPLETE": "Owner clicks 'Confirm Submission' on Next.js AMMOS Action Card modal or calls POST /api/v4/proposals/{id}/submit.",
+    "WHAT_OWNER_SHOULD_RETURN_CONFIRM_TO_AMMOS": "Submission Confirmation Timestamp & Application Reference ID."
+  },
+  "post_submission_record": {
+    "proposal_id": "prop_step7_owner_assisted_101",
+    "project_title": "YOUR JOB DESCRIPTION HERE",
+    "platform": "RemoteOK Job Board",
+    "job_url": "https://remoteOK.com/remote-jobs/remote-your-job-description-here-compucorp-inc-1136336",
+    "submission_type": "OWNER_ASSISTED",
+    "submission_status": "SUBMITTED \u2014 WAITING FOR CLIENT",
+    "submitted_at": "2026-08-09T14:37:29.884237+00:00",
+    "proposal_version": "v1.0-final"
+  },
+  "qa_audit": {
+    "id": "qa_c0e312b2c023",
+    "project_id": "proj_step7_owner_assisted_101",
+    "code_quality_score": 97.0,
+    "architecture_score": 96.0,
+    "performance_score": 95.0,
+    "security_score": 98.0,
+    "doc_score": 96.0,
+    "composite_qa_score": 96.3,
+    "issues_detected": [],
+    "status": "PASSED",
+    "created_at": "2026-08-09T14:37:29.884237+00:00"
+  }
+}

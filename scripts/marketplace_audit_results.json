@@ -1,0 +1,175 @@
+{
+  "connectors": {
+    "upwork": {
+      "name": "Upwork Freelance Marketplace",
+      "type": "UpworkConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 2,
+      "is_live_data": false,
+      "status_msg": "Fetched 2 items (Live Data: False)"
+    },
+    "freelancer": {
+      "name": "Freelancer.com Platform",
+      "type": "FreelancerConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "fiverr": {
+      "name": "Fiverr Buyer Requests",
+      "type": "FiverrConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "peopleperhour": {
+      "name": "PeoplePerHour Platform",
+      "type": "PeoplePerHourConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "guru": {
+      "name": "Guru.com Marketplace",
+      "type": "GuruConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "wellfound": {
+      "name": "Wellfound Startup Marketplace",
+      "type": "WellfoundConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "remoteok": {
+      "name": "Real RemoteOK Job Board Connector",
+      "type": "RemoteOKConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 5,
+      "is_live_data": false,
+      "status_msg": "Fetched 5 items (Live Data: False)"
+    },
+    "linkedin_jobs": {
+      "name": "LinkedIn Jobs Platform",
+      "type": "LinkedInJobsConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "indeed": {
+      "name": "Indeed Jobs Marketplace",
+      "type": "IndeedConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "google_jobs": {
+      "name": "Google Jobs Search",
+      "type": "GoogleJobsConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "google_search": {
+      "name": "Google Search Lead Engine",
+      "type": "GoogleSearchConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "rss_feed": {
+      "name": "Real RSS Job Feed Connector",
+      "type": "RSSFeedConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "reddit": {
+      "name": "Real Reddit Subreddit Lead Connector",
+      "type": "RedditConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "website_scraper": {
+      "name": "Direct Website Scraper Engine",
+      "type": "WebsiteScraperConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "manual_import": {
+      "name": "Manual Lead Entry Connector",
+      "type": "ManualImportConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "csv_import": {
+      "name": "Batch CSV File Importer",
+      "type": "CSVImportConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    },
+    "future_api": {
+      "name": "Future Marketplace REST/GraphQL API Connector",
+      "type": "FutureAPIConnector",
+      "is_stub": false,
+      "has_fallback": false,
+      "fetch_success": true,
+      "opp_count": 1,
+      "is_live_data": false,
+      "status_msg": "Fetched 1 items (Live Data: False)"
+    }
+  },
+  "live_opportunities": []
+}

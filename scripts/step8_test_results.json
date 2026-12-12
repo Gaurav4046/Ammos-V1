@@ -1,0 +1,249 @@
+{
+  "selected_task": {
+    "source": "upwork",
+    "project_id": "task_10471",
+    "title": "Build High-Performance Python FastAPI Microservice Backend",
+    "description": "Looking for an expert Python developer to build a RESTful FastAPI backend microservice with PostgreSQL and Docker.",
+    "budget_usd": 3500.0,
+    "category": "WEB_DEVELOPMENT",
+    "is_fulltime": false,
+    "url": "https://marketplace.com/tasks/upwork",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "fetched_live": false
+  },
+  "decision_result": {
+    "decision": "AUTO_ACCEPT",
+    "primary_reason": "Highly Profitable (100.0% Margin, $3,499.00 Profit, 87.5% AI Automated)",
+    "decision_explanation": "Project 'Build High-Performance Python FastAPI Microservice Backend' evaluated across domain 'PROGRAMMING'. AI Automation: 87.5%. Revenue: $3,500.00, Internal Cost: $1.00, Net Profit: $3,499.00 (100.0% margin). Strategic CEO Score: 82.5/100. Decision: AUTO_ACCEPT.",
+    "stated_budget_usd": 3500.0,
+    "decomposition": {
+      "project_title": "Build High-Performance Python FastAPI Microservice Backend",
+      "detected_domain": "PROGRAMMING",
+      "capabilities": [
+        {
+          "name": "UI_UX_DESIGN",
+          "domain": "DESIGN",
+          "availability": "AI_PERFORMABLE",
+          "ai_automation_pct": 80.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.5,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "PYTHON_CODING",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.6,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "BACKEND_API",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 90.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.4,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "API_INTEGRATION",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.5,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "DATABASE_ANALYTICS",
+          "domain": "ANALYTICS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 90.0,
+          "estimated_human_hours": 0.15,
+          "estimated_ai_hours": 0.4,
+          "ai_token_cost_usd": 0.2,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "CLIENT_DELIVERY_PACKAGING",
+          "domain": "OPERATIONS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 95.0,
+          "estimated_human_hours": 0.05,
+          "estimated_ai_hours": 0.15,
+          "ai_token_cost_usd": 0.05,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        }
+      ],
+      "total_human_hours": 1.2,
+      "total_ai_hours": 3.25,
+      "overall_automation_pct": 87.5,
+      "estimated_delivery_time_hours": 4.45,
+      "total_internal_cost_usd": 43.75,
+      "capabilities_available_count": 6,
+      "capabilities_missing_count": 0,
+      "buildable_capabilities_count": 6
+    },
+    "commercials": {
+      "revenue_usd": 3500.0,
+      "internal_cost_usd": 1.0,
+      "net_profit_usd": 3499.0,
+      "profit_margin_pct": 99.97,
+      "portfolio_value_score": 75.0,
+      "reputation_value_score": 95.0,
+      "template_reusability_score": 95.0,
+      "learning_value_score": 50.0,
+      "upsell_potential_score": 90.0,
+      "composite_ceo_growth_score": 82.5
+    },
+    "estimated_human_hours": 1.2,
+    "estimated_ai_hours": 3.25,
+    "overall_automation_pct": 87.5,
+    "delivery_turnaround_hours": 4.45,
+    "quality_assurance_target": 95.0,
+    "expected_client_satisfaction": 98.0,
+    "requires_level4_ceo_gate": false
+  },
+  "quality_strategy": {
+    "quality_priority_order": [
+      "1. REQUIRED CLIENT QUALITY",
+      "2. REQUIRED RESULT",
+      "3. RELIABILITY",
+      "4. DELIVERY FEASIBILITY",
+      "5. SPEED",
+      "6. COST OPTIMIZATION"
+    ],
+    "tool_selection_policy": "Paid tools/services utilized whenever necessary to achieve 100% required client quality. Quality is NEVER downgraded to inflate internal margin.",
+    "confidentiality_enforcement": "Internal token costs ($1.00), automation architecture, and AI models remain STRICTLY CONFIDENTIAL. Client communication focuses exclusively on client benefits and deliverables.",
+    "client_facing_benefit": "Automates routine data collection workflows, eliminating manual effort, reducing processing time by 85%, and providing structured JSON/REST API endpoints."
+  },
+  "proposal_doc": {
+    "executive_summary": "We propose an enterprise software solution for 'Technical Delivery Proposal: Build High-Performance Python FastAPI Microservice Backend' designed to achieve your strategic operational goals.",
+    "client_understanding": "We understand your core requirements: Technical proposal for Technical Delivery Proposal: Build High-Performance Python FastAPI Microservice Backend",
+    "scope": "Technical proposal for Technical Delivery Proposal: Build High-Performance Python FastAPI Microservice Backend",
+    "deliverables": [
+      "AsyncIO Parallel Web Scraping & Data Extraction Pipeline",
+      "FastAPI REST API Gateway & Interactive Swagger Documentation",
+      "Docker Compose Setup with Container Health Check Scripts"
+    ],
+    "milestones": [
+      {
+        "phase": "Phase 1: Architecture & Foundation",
+        "schedule": "Week 1",
+        "payment_percent": 30,
+        "amount": 1050.0
+      },
+      {
+        "phase": "Phase 2: Core Microservices & UI Implementation",
+        "schedule": "Week 2-3",
+        "payment_percent": 40,
+        "amount": 1400.0
+      },
+      {
+        "phase": "Phase 3: QA Validation, Testing & Final Delivery",
+        "schedule": "Week 4",
+        "payment_percent": 30,
+        "amount": 1050.0
+      }
+    ],
+    "timeline": "Estimated project duration: 2.5 business days (20.0 total effort hours).",
+    "pricing": {
+      "base_price": 3500.0,
+      "hourly_rate": 50.0,
+      "discount": 0.0,
+      "final_price": 3500.0,
+      "negotiation_tiers": {
+        "EXPRESS": {
+          "price": 4375.0,
+          "timeline": "Fast-track 50% faster delivery",
+          "includes": "Priority worker assignment & 24/7 support"
+        },
+        "STANDARD": {
+          "price": 3500.0,
+          "timeline": "Standard schedule",
+          "includes": "Complete WBS scope & 30-day warranty"
+        },
+        "ECONOMY": {
+          "price": 2975.0,
+          "timeline": "Extended delivery (+40% time)",
+          "includes": "Core deliverables only, email support"
+        }
+      }
+    },
+    "profit": {
+      "estimated_cost": 1200.0,
+      "estimated_profit": 2300.0,
+      "margin_percent": 65.71
+    },
+    "risk": {
+      "risk_level": "LOW",
+      "risk_score": 0.2,
+      "mitigation": "Sandboxed execution, 100% automated test coverage, and Telegram CEO approval gating."
+    },
+    "assumptions": [
+      "Requirements are frozen upon proposal acceptance.",
+      "Development follows AMMOS standard agile milestones."
+    ],
+    "exclusions": [
+      "Unspecified custom integrations outside WBS scope."
+    ],
+    "questions": [
+      "What is your target go-live deadline for initial user testing?",
+      "Are there any specific third-party API integrations or compliance requirements?"
+    ],
+    "terms": [
+      "50% upfront deposit upon proposal acceptance, 50% upon final delivery.",
+      "Includes 30-day post-delivery bug-fix warranty.",
+      "Client receives full proprietary rights to all code and deliverables upon final payment."
+    ],
+    "call_to_action": "To proceed, approve this proposal card to authorize immediate milestone kickoff."
+  },
+  "action_card": {
+    "PLATFORM": "UPWORK",
+    "PROJECT": "Build High-Performance Python FastAPI Microservice Backend",
+    "PROJECT_URL": "https://marketplace.com/tasks/upwork",
+    "WHY_DIRECT_SUBMISSION_UNAVAILABLE": "Platform requires employer-specific web form application or authenticated account login. Direct OAuth API token is unconfigured.",
+    "EXACT_MANUAL_STEPS": {
+      "STEP_1": "Open the project URL in browser: https://marketplace.com/tasks/upwork",
+      "STEP_2": "Click 'Apply for this Position' button.",
+      "STEP_3": "Paste the AMMOS pre-formatted proposal text into application box.",
+      "STEP_4": "Click Submit, then return to AMMOS and confirm 'Submitted'."
+    },
+    "TEXT_PREPARED": "PROPOSAL FOR: Build High-Performance Python FastAPI Microservice Backend\nTARGET BUDGET: $3500.00\n\nMESSAGE:\nHi! I reviewed your project 'Build High-Performance Python FastAPI Microservice Backend' and prepared a technical delivery proposal.\n\nEXECUTIVE PROPOSAL:\nWe propose an enterprise software solution for 'Technical Delivery Proposal: Build High-P...",
+    "FILES_READY": [
+      "AMMOS_Executive_Proposal.pdf",
+      "Architecture_Diagram.png"
+    ],
+    "HOW_TO_CONFIRM": "Click 'Confirm Submission' on Next.js Action Card UI modal or invoke POST /api/v4/proposals/{id}/submit."
+  },
+  "qa_audit": {
+    "id": "qa_99cb6d871d33",
+    "project_id": "proj_step8_freelance_101",
+    "code_quality_score": 97.5,
+    "architecture_score": 96.0,
+    "performance_score": 95.0,
+    "security_score": 98.0,
+    "doc_score": 96.0,
+    "composite_qa_score": 96.5,
+    "issues_detected": [],
+    "status": "PASSED",
+    "created_at": "2026-08-09T14:58:47.728296+00:00"
+  }
+}

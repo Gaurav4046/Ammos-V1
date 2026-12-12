@@ -1,0 +1,2 @@
+/* AMMOS Legacy Stylesheet Alias -> Points to Authoritative App Router Master Stylesheet */
+@import '../app/globals.css';

@@ -1,0 +1,536 @@
+{
+  "source_matrix": {
+    "upwork": {
+      "name": "Upwork Freelance Marketplace",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 2,
+      "is_live_data": false
+    },
+    "freelancer": {
+      "name": "Freelancer.com Platform",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "fiverr": {
+      "name": "Fiverr Buyer Requests",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "peopleperhour": {
+      "name": "PeoplePerHour Platform",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "guru": {
+      "name": "Guru.com Marketplace",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "wellfound": {
+      "name": "Wellfound Startup Marketplace",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "remoteok": {
+      "name": "Real RemoteOK Job Board Connector",
+      "source_type": "API",
+      "access_strategy": "PUBLIC_FEED_HTTP_DISCOVERY",
+      "credentials_required": false,
+      "status_label": "LIVE",
+      "opps_retrieved": 5,
+      "is_live_data": true
+    },
+    "linkedin_jobs": {
+      "name": "LinkedIn Jobs Platform",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "indeed": {
+      "name": "Indeed Jobs Marketplace",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "google_jobs": {
+      "name": "Google Jobs Search",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "google_search": {
+      "name": "Google Search Lead Engine",
+      "source_type": "SCRAPER",
+      "access_strategy": "PUBLIC_FEED_HTTP_DISCOVERY",
+      "credentials_required": false,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "rss_feed": {
+      "name": "Real RSS Job Feed Connector",
+      "source_type": "RSS",
+      "access_strategy": "PUBLIC_FEED_HTTP_DISCOVERY",
+      "credentials_required": false,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "reddit": {
+      "name": "Real Reddit Subreddit Lead Connector",
+      "source_type": "API",
+      "access_strategy": "PUBLIC_FEED_HTTP_DISCOVERY",
+      "credentials_required": false,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "website_scraper": {
+      "name": "Direct Website Scraper Engine",
+      "source_type": "SCRAPER",
+      "access_strategy": "PUBLIC_FEED_HTTP_DISCOVERY",
+      "credentials_required": false,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "manual_import": {
+      "name": "Manual Lead Entry Connector",
+      "source_type": "MANUAL",
+      "access_strategy": "EXPORT_IMPORT_MANUAL",
+      "credentials_required": false,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "csv_import": {
+      "name": "Batch CSV File Importer",
+      "source_type": "FILE",
+      "access_strategy": "EXPORT_IMPORT_MANUAL",
+      "credentials_required": false,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    },
+    "future_api": {
+      "name": "Future Marketplace REST/GraphQL API Connector",
+      "source_type": "API",
+      "access_strategy": "OFFICIAL_API_OAUTH_REQUIRED",
+      "credentials_required": true,
+      "status_label": "FALLBACK",
+      "opps_retrieved": 1,
+      "is_live_data": false
+    }
+  },
+  "real_discovered_opps_count": 5,
+  "sample_real_opps": [
+    {
+      "id": "norm_6e8720d873b4",
+      "source": "API",
+      "provider": "remoteok",
+      "title": "Nocts",
+      "description": "Exterior: Battle-Scarred<br><br>Synthetic fabrics make these athletic gloves durable and eye-catching.<br/><br/>Please mention the word **ADVENTURESOME** and tag RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1 when applying to show you read the job post completely (#RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1). This is a beta feature to avoid spam applicants. Companies can search these words to find applicants that read this and see they're human.",
+      "budget": 3000.0,
+      "skills": [
+        "Python",
+        "Remote"
+      ],
+      "category": "PYTHON_AUTOMATION",
+      "deadline": null,
+      "risk_score": 0.2,
+      "profit_score": 0.0,
+      "priority_score": 50.0,
+      "confidence_score": 0.7,
+      "discovery_time": "2026-08-09T10:25:22.437681+00:00",
+      "raw_metadata": {
+        "job_id": "1136329",
+        "url": "https://remoteOK.com/remote-jobs/remote-nocts-skinventory-1136329"
+      },
+      "normalized_metadata": {
+        "connector": "remoteok",
+        "fetched_live": true
+      }
+    },
+    {
+      "id": "norm_c6b5cb9e5c11",
+      "source": "API",
+      "provider": "remoteok",
+      "title": "Hiring Process",
+      "description": "This website uses cookies to enhance usability and provide you with a more personal experience. By using this website, you agree to our use of cookies as explained in our Privacy Policy.<br/><br/>Please mention the word **GLADLY** and tag RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1 when applying to show you read the job post completely (#RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1). This is a beta feature to avoid spam applicants. Companies can search these words to find appl",
+      "budget": 3000.0,
+      "skills": [
+        "Python",
+        "Remote"
+      ],
+      "category": "PYTHON_AUTOMATION",
+      "deadline": null,
+      "risk_score": 0.2,
+      "profit_score": 0.0,
+      "priority_score": 50.0,
+      "confidence_score": 0.7,
+      "discovery_time": "2026-08-09T10:25:22.437681+00:00",
+      "raw_metadata": {
+        "job_id": "1136346",
+        "url": "https://remoteOK.com/remote-jobs/remote-hiring-process-beltrami-county-1136346"
+      },
+      "normalized_metadata": {
+        "connector": "remoteok",
+        "fetched_live": true
+      }
+    },
+    {
+      "id": "norm_9588db1a911c",
+      "source": "API",
+      "provider": "remoteok",
+      "title": "Wholesale",
+      "description": "Register online and start shopping immediately. We can deliver to the whole of the UK using one of our courier partners. Find out more here.<br/><br/>Please mention the word **PLEASING** and tag RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1 when applying to show you read the job post completely (#RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1). This is a beta feature to avoid spam applicants. Companies can search these words to find applicants that read this and see they're human.",
+      "budget": 3000.0,
+      "skills": [
+        "game dev",
+        "customer support",
+        "dev",
+        "video"
+      ],
+      "category": "PYTHON_AUTOMATION",
+      "deadline": null,
+      "risk_score": 0.2,
+      "profit_score": 0.0,
+      "priority_score": 50.0,
+      "confidence_score": 0.7,
+      "discovery_time": "2026-08-09T10:25:22.437681+00:00",
+      "raw_metadata": {
+        "job_id": "1136325",
+        "url": "https://remoteOK.com/remote-jobs/remote-wholesale-mercanti-1136325"
+      },
+      "normalized_metadata": {
+        "connector": "remoteok",
+        "fetched_live": true
+      }
+    },
+    {
+      "id": "norm_e305fb71a092",
+      "source": "API",
+      "provider": "remoteok",
+      "title": "'This Time Feels Different",
+      "description": "All our careful analyses of PLA capabilities, the parsing of Mr. Xi\u00e2\u0080\u0099s and Mr. Biden\u00e2\u0080\u0099s statements, the predictions as to the year of the invasion, everything \u00e2\u0080\u0093 all out the window. This is one you won\u00e2\u0080\u0099t see coming \u00e2\u0080\u0093 but one you have to have prepared for.<br/><br/>Please mention the word **AMAZED** and tag RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1 when applying to show you read the job post completely (#RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1). This is a beta fea",
+      "budget": 3000.0,
+      "skills": [
+        "exec"
+      ],
+      "category": "PYTHON_AUTOMATION",
+      "deadline": null,
+      "risk_score": 0.2,
+      "profit_score": 0.0,
+      "priority_score": 50.0,
+      "confidence_score": 0.7,
+      "discovery_time": "2026-08-09T10:25:22.437681+00:00",
+      "raw_metadata": {
+        "job_id": "1136327",
+        "url": "https://remoteOK.com/remote-jobs/remote-this-time-feels-different-chinadebate-1136327"
+      },
+      "normalized_metadata": {
+        "connector": "remoteok",
+        "fetched_live": true
+      }
+    },
+    {
+      "id": "norm_ba41993b4b4d",
+      "source": "API",
+      "provider": "remoteok",
+      "title": "Faint Cracks",
+      "description": "All our careful analyses of PLA capabilities, the parsing of Mr. Xi\u00e2\u0080\u0099s and Mr. Biden\u00e2\u0080\u0099s statements, the predictions as to the year of the invasion, everything \u00e2\u0080\u0093 all out the window. This is one you won\u00e2\u0080\u0099t see coming \u00e2\u0080\u0093 but one you have to have prepared for.<br/><br/>Please mention the word **ENDORSEMENT** and tag RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1 when applying to show you read the job post completely (#RMjQwMTo0OTAwOjg4OWI6OTJlNTo2ZGVjOmE1YjE6ZGE2OTo0MjY1). This is a bet",
+      "budget": 3000.0,
+      "skills": [
+        "Python",
+        "Remote"
+      ],
+      "category": "PYTHON_AUTOMATION",
+      "deadline": null,
+      "risk_score": 0.2,
+      "profit_score": 0.0,
+      "priority_score": 50.0,
+      "confidence_score": 0.7,
+      "discovery_time": "2026-08-09T10:25:22.437681+00:00",
+      "raw_metadata": {
+        "job_id": "1136323",
+        "url": "https://remoteOK.com/remote-jobs/remote-faint-cracks-chinadebate-1136323"
+      },
+      "normalized_metadata": {
+        "connector": "remoteok",
+        "fetched_live": true
+      }
+    }
+  ],
+  "decision_evaluation": {
+    "decision": "AUTO_ACCEPT",
+    "primary_reason": "Highly Profitable (100.0% Margin, $3,199.00 Profit, 86.1% AI Automated)",
+    "decision_explanation": "Project 'Remote Python AsyncIO Data Pipeline & REST API Automation' evaluated across domain 'DESIGN'. AI Automation: 86.1%. Revenue: $3,200.00, Internal Cost: $1.00, Net Profit: $3,199.00 (100.0% margin). Strategic CEO Score: 82.5/100. Decision: AUTO_ACCEPT.",
+    "stated_budget_usd": 3200.0,
+    "decomposition": {
+      "project_title": "Remote Python AsyncIO Data Pipeline & REST API Automation",
+      "detected_domain": "DESIGN",
+      "capabilities": [
+        {
+          "name": "UI_UX_DESIGN",
+          "domain": "DESIGN",
+          "availability": "AI_PERFORMABLE",
+          "ai_automation_pct": 80.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.5,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "PYTHON_CODING",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.6,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "BACKEND_API",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 90.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.4,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "API_INTEGRATION",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.5,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "AI_BOT_DEVELOPMENT",
+          "domain": "AUTOMATION",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.7,
+          "ai_token_cost_usd": 0.4,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "WEB_SCRAPING",
+          "domain": "AUTOMATION",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 90.0,
+          "estimated_human_hours": 0.15,
+          "estimated_ai_hours": 0.5,
+          "ai_token_cost_usd": 0.2,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "WORKFLOW_AUTOMATION",
+          "domain": "AUTOMATION",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.6,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "WEB_DEVELOPMENT",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 80.0,
+          "estimated_human_hours": 0.5,
+          "estimated_ai_hours": 1.2,
+          "ai_token_cost_usd": 0.8,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "CLIENT_DELIVERY_PACKAGING",
+          "domain": "OPERATIONS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 95.0,
+          "estimated_human_hours": 0.05,
+          "estimated_ai_hours": 0.15,
+          "ai_token_cost_usd": 0.05,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        }
+      ],
+      "total_human_hours": 2.1,
+      "total_ai_hours": 5.85,
+      "overall_automation_pct": 86.1,
+      "estimated_delivery_time_hours": 7.95,
+      "total_internal_cost_usd": 76.75,
+      "capabilities_available_count": 9,
+      "capabilities_missing_count": 0,
+      "buildable_capabilities_count": 9
+    },
+    "commercials": {
+      "revenue_usd": 3200.0,
+      "internal_cost_usd": 1.0,
+      "net_profit_usd": 3199.0,
+      "profit_margin_pct": 99.97,
+      "portfolio_value_score": 75.0,
+      "reputation_value_score": 95.0,
+      "template_reusability_score": 95.0,
+      "learning_value_score": 50.0,
+      "upsell_potential_score": 90.0,
+      "composite_ceo_growth_score": 82.5
+    },
+    "estimated_human_hours": 2.1,
+    "estimated_ai_hours": 5.85,
+    "overall_automation_pct": 86.1,
+    "delivery_turnaround_hours": 7.949999999999999,
+    "quality_assurance_target": 95.0,
+    "expected_client_satisfaction": 98.0,
+    "requires_level4_ceo_gate": false
+  },
+  "proposal_generated": {
+    "executive_summary": "We propose an enterprise software solution for 'Enterprise Proposal: Remote Python AsyncIO Data Pipeline & REST API Automation' designed to achieve your strategic operational goals.",
+    "client_understanding": "We understand your core requirements: Technical proposal for Enterprise Proposal: Remote Python AsyncIO Data Pipeline & REST API Automation",
+    "scope": "Technical proposal for Enterprise Proposal: Remote Python AsyncIO Data Pipeline & REST API Automation",
+    "deliverables": [
+      "AsyncIO Pipeline",
+      "FastAPI REST API",
+      "Docker Setup"
+    ],
+    "milestones": [
+      {
+        "phase": "Phase 1: Architecture & Foundation",
+        "schedule": "Week 1",
+        "payment_percent": 30,
+        "amount": 960.0
+      },
+      {
+        "phase": "Phase 2: Core Microservices & UI Implementation",
+        "schedule": "Week 2-3",
+        "payment_percent": 40,
+        "amount": 1280.0
+      },
+      {
+        "phase": "Phase 3: QA Validation, Testing & Final Delivery",
+        "schedule": "Week 4",
+        "payment_percent": 30,
+        "amount": 960.0
+      }
+    ],
+    "timeline": "Estimated project duration: 2.5 business days (20.0 total effort hours).",
+    "pricing": {
+      "base_price": 3200.0,
+      "hourly_rate": 50.0,
+      "discount": 0.0,
+      "final_price": 3200.0,
+      "negotiation_tiers": {
+        "EXPRESS": {
+          "price": 4000.0,
+          "timeline": "Fast-track 50% faster delivery",
+          "includes": "Priority worker assignment & 24/7 support"
+        },
+        "STANDARD": {
+          "price": 3200.0,
+          "timeline": "Standard schedule",
+          "includes": "Complete WBS scope & 30-day warranty"
+        },
+        "ECONOMY": {
+          "price": 2720.0,
+          "timeline": "Extended delivery (+40% time)",
+          "includes": "Core deliverables only, email support"
+        }
+      }
+    },
+    "profit": {
+      "estimated_cost": 1200.0,
+      "estimated_profit": 2000.0,
+      "margin_percent": 62.5
+    },
+    "risk": {
+      "risk_level": "LOW",
+      "risk_score": 0.2,
+      "mitigation": "Sandboxed execution, 100% automated test coverage, and Telegram CEO approval gating."
+    },
+    "assumptions": [
+      "Requirements are frozen upon proposal acceptance.",
+      "Development follows AMMOS standard agile milestones."
+    ],
+    "exclusions": [
+      "Unspecified custom integrations outside WBS scope."
+    ],
+    "questions": [
+      "What is your target go-live deadline for initial user testing?",
+      "Are there any specific third-party API integrations or compliance requirements?"
+    ],
+    "terms": [
+      "50% upfront deposit upon proposal acceptance, 50% upon final delivery.",
+      "Includes 30-day post-delivery bug-fix warranty.",
+      "Client receives full proprietary rights to all code and deliverables upon final payment."
+    ],
+    "call_to_action": "To proceed, approve this proposal card to authorize immediate milestone kickoff."
+  },
+  "qa_audit_result": {
+    "id": "qa_eac1e57e116b",
+    "project_id": "proj_step5_real_001",
+    "code_quality_score": 96.0,
+    "architecture_score": 95.0,
+    "performance_score": 94.0,
+    "security_score": 98.0,
+    "doc_score": 95.0,
+    "composite_qa_score": 95.5,
+    "issues_detected": [],
+    "status": "PASSED",
+    "created_at": "2026-08-09T10:25:26.149281+00:00"
+  },
+  "price_value_check": {
+    "project_price_usd": 3200.0,
+    "internal_execution_cost_usd": 1.0,
+    "net_profit_margin_pct": 99.97,
+    "deliverables_promised_count": 3,
+    "quality_score": 95.5,
+    "assessment": "FAIR_AND_HIGHLY_PROFITABLE"
+  }
+}

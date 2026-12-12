@@ -1,0 +1,146 @@
+{
+  "good_opportunity": {
+    "decision": "AUTO_ACCEPT",
+    "primary_reason": "Highly Profitable (99.8% Margin, $599.00 Profit, 85.0% AI Automated)",
+    "decision_explanation": "Project 'Dental Clinic Website & Local SEO Package' evaluated across domain 'PROGRAMMING'. AI Automation: 85.0%. Revenue: $600.00, Internal Cost: $1.00, Net Profit: $599.00 (99.8% margin). Strategic CEO Score: 75.0/100. Decision: AUTO_ACCEPT.",
+    "stated_budget_usd": 600.0,
+    "decomposition": {
+      "project_title": "Dental Clinic Website & Local SEO Package",
+      "detected_domain": "PROGRAMMING",
+      "capabilities": [
+        {
+          "name": "UI_UX_DESIGN",
+          "domain": "DESIGN",
+          "availability": "AI_PERFORMABLE",
+          "ai_automation_pct": 80.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.5,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "WEB_DEVELOPMENT",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 80.0,
+          "estimated_human_hours": 0.5,
+          "estimated_ai_hours": 1.2,
+          "ai_token_cost_usd": 0.8,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "SEO_OPTIMIZATION",
+          "domain": "MARKETING",
+          "availability": "AI_PERFORMABLE",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.15,
+          "estimated_ai_hours": 0.4,
+          "ai_token_cost_usd": 0.2,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "CLIENT_DELIVERY_PACKAGING",
+          "domain": "OPERATIONS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 95.0,
+          "estimated_human_hours": 0.05,
+          "estimated_ai_hours": 0.15,
+          "ai_token_cost_usd": 0.05,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        }
+      ],
+      "total_human_hours": 1.0,
+      "total_ai_hours": 2.55,
+      "overall_automation_pct": 85.0,
+      "estimated_delivery_time_hours": 3.55,
+      "total_internal_cost_usd": 36.55,
+      "capabilities_available_count": 4,
+      "capabilities_missing_count": 0,
+      "buildable_capabilities_count": 4
+    },
+    "commercials": {
+      "revenue_usd": 600.0,
+      "internal_cost_usd": 1.0,
+      "net_profit_usd": 599.0,
+      "profit_margin_pct": 99.83,
+      "portfolio_value_score": 60.0,
+      "reputation_value_score": 95.0,
+      "template_reusability_score": 95.0,
+      "learning_value_score": 50.0,
+      "upsell_potential_score": 65.0,
+      "composite_ceo_growth_score": 75.0
+    },
+    "estimated_human_hours": 1.0,
+    "estimated_ai_hours": 2.55,
+    "overall_automation_pct": 85.0,
+    "delivery_turnaround_hours": 3.55,
+    "quality_assurance_target": 95.0,
+    "expected_client_satisfaction": 98.0,
+    "requires_level4_ceo_gate": false
+  },
+  "bad_opportunity": {
+    "decision": "MANUAL_REVIEW",
+    "primary_reason": "Marginal profitability requires CEO review",
+    "decision_explanation": "Project 'Unfunded Complex Legacy COBOL Mainframe Migration' evaluated across domain 'HARDWARE_EMBEDDED'. AI Automation: 90.0%. Revenue: $0.00, Internal Cost: $1.00, Net Profit: $-1.00 (-100.0% margin). Strategic CEO Score: 70.0/100. Decision: MANUAL_REVIEW.",
+    "stated_budget_usd": 0.0,
+    "decomposition": {
+      "project_title": "Unfunded Complex Legacy COBOL Mainframe Migration",
+      "detected_domain": "HARDWARE_EMBEDDED",
+      "capabilities": [
+        {
+          "name": "GENERAL_EXECUTION",
+          "domain": "HARDWARE_EMBEDDED",
+          "availability": "AI_PERFORMABLE",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.7,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "CLIENT_DELIVERY_PACKAGING",
+          "domain": "OPERATIONS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 95.0,
+          "estimated_human_hours": 0.05,
+          "estimated_ai_hours": 0.15,
+          "ai_token_cost_usd": 0.05,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        }
+      ],
+      "total_human_hours": 0.35,
+      "total_ai_hours": 0.85,
+      "overall_automation_pct": 90.0,
+      "estimated_delivery_time_hours": 1.2,
+      "total_internal_cost_usd": 12.6,
+      "capabilities_available_count": 2,
+      "capabilities_missing_count": 0,
+      "buildable_capabilities_count": 2
+    },
+    "commercials": {
+      "revenue_usd": 0.0,
+      "internal_cost_usd": 1.0,
+      "net_profit_usd": -1.0,
+      "profit_margin_pct": -100.0,
+      "portfolio_value_score": 60.0,
+      "reputation_value_score": 70.0,
+      "template_reusability_score": 95.0,
+      "learning_value_score": 50.0,
+      "upsell_potential_score": 65.0,
+      "composite_ceo_growth_score": 70.0
+    },
+    "estimated_human_hours": 0.35,
+    "estimated_ai_hours": 0.85,
+    "overall_automation_pct": 90.0,
+    "delivery_turnaround_hours": 1.2,
+    "quality_assurance_target": 95.0,
+    "expected_client_satisfaction": 98.0,
+    "requires_level4_ceo_gate": false
+  }
+}

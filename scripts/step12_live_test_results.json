@@ -1,0 +1,324 @@
+{
+  "sources_scanned": [
+    {
+      "name": "RemoteOK REST API",
+      "endpoint": "https://remoteok.com/api"
+    },
+    {
+      "name": "WeWorkRemotely RSS Feed",
+      "endpoint": "https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss"
+    }
+  ],
+  "real_candidates_count": 100,
+  "rejected_items_count": 0,
+  "selected_opportunity": {
+    "source": "RemoteOK REST API",
+    "project_id": "1136334",
+    "title": "St George\u00e2\u0080\u0099s Cares",
+    "url": "https://remoteOK.com/remote-jobs/remote-st-georges-cares-quintessence-films-limited-1136334",
+    "company": "Quintessence Films Limited",
+    "budget_usd": 3200.0,
+    "category": "PYTHON_AUTOMATION",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "AsyncIO"
+    ],
+    "description": "Quintessence Films has helped many public and private sector organisations recruit and induct staff. From cabin crew to the Royal Marines, attracting the best talent is a challenge, and a well-crafted, engaging film can provide a valuable insight for prospective employees.<br/><br/>Please mention the word **AGILE** and tag RMjQwMTo0OTAwOjg4OWI6OTJlNTo5OTlmOjFhN2I6NjJjODpmZjY2 when applying to show you read the job post completely (#RMjQwMTo0OTAwOjg4OWI6OTJlNTo5OTlmOjFhN2I6NjJjODpmZjY2). This is ",
+    "is_fulltime": false,
+    "fetched_at": "2026-08-09T16:04:09.236635+00:00"
+  },
+  "http_verified": true,
+  "decision_result": {
+    "decision": "AUTO_ACCEPT",
+    "primary_reason": "Highly Profitable (100.0% Margin, $3,199.00 Profit, 87.0% AI Automated)",
+    "decision_explanation": "Project 'St George\u00e2\u0080\u0099s Cares' evaluated across domain 'DESIGN'. AI Automation: 87.0%. Revenue: $3,200.00, Internal Cost: $1.00, Net Profit: $3,199.00 (100.0% margin). Strategic CEO Score: 78.75/100. Decision: AUTO_ACCEPT.",
+    "stated_budget_usd": 3200.0,
+    "decomposition": {
+      "project_title": "St George\u00e2\u0080\u0099s Cares",
+      "detected_domain": "DESIGN",
+      "capabilities": [
+        {
+          "name": "UI_UX_DESIGN",
+          "domain": "DESIGN",
+          "availability": "AI_PERFORMABLE",
+          "ai_automation_pct": 80.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.5,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "PYTHON_CODING",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.6,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "BACKEND_API",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 90.0,
+          "estimated_human_hours": 0.3,
+          "estimated_ai_hours": 0.8,
+          "ai_token_cost_usd": 0.4,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "API_INTEGRATION",
+          "domain": "PROGRAMMING",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 85.0,
+          "estimated_human_hours": 0.2,
+          "estimated_ai_hours": 0.5,
+          "ai_token_cost_usd": 0.3,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        },
+        {
+          "name": "CLIENT_DELIVERY_PACKAGING",
+          "domain": "OPERATIONS",
+          "availability": "ALREADY_EXISTS",
+          "ai_automation_pct": 95.0,
+          "estimated_human_hours": 0.05,
+          "estimated_ai_hours": 0.15,
+          "ai_token_cost_usd": 0.05,
+          "tool_or_partner_cost_usd": 0.0,
+          "can_be_built_quickly": true
+        }
+      ],
+      "total_human_hours": 1.05,
+      "total_ai_hours": 2.85,
+      "overall_automation_pct": 87.0,
+      "estimated_delivery_time_hours": 3.9,
+      "total_internal_cost_usd": 38.3,
+      "capabilities_available_count": 5,
+      "capabilities_missing_count": 0,
+      "buildable_capabilities_count": 5
+    },
+    "commercials": {
+      "revenue_usd": 3200.0,
+      "internal_cost_usd": 1.0,
+      "net_profit_usd": 3199.0,
+      "profit_margin_pct": 99.97,
+      "portfolio_value_score": 60.0,
+      "reputation_value_score": 95.0,
+      "template_reusability_score": 95.0,
+      "learning_value_score": 50.0,
+      "upsell_potential_score": 90.0,
+      "composite_ceo_growth_score": 78.75
+    },
+    "estimated_human_hours": 1.05,
+    "estimated_ai_hours": 2.85,
+    "overall_automation_pct": 87.0,
+    "delivery_turnaround_hours": 3.9000000000000004,
+    "quality_assurance_target": 95.0,
+    "expected_client_satisfaction": 98.0,
+    "requires_level4_ceo_gate": false
+  },
+  "proposal_doc": {
+    "executive_summary": "We propose an enterprise software solution for 'Technical Delivery Proposal: St George\u00e2\u0080\u0099s Cares' designed to achieve your strategic operational goals.",
+    "client_understanding": "We understand your core requirements: Technical proposal for Technical Delivery Proposal: St George\u00e2\u0080\u0099s Cares",
+    "scope": "Technical proposal for Technical Delivery Proposal: St George\u00e2\u0080\u0099s Cares",
+    "deliverables": [
+      "AsyncIO Parallel Scraping & Task Worker Pipeline",
+      "FastAPI REST API Gateway & Interactive Swagger Documentation",
+      "Docker Compose Containerization & Environment Setup Scripts"
+    ],
+    "milestones": [
+      {
+        "phase": "Phase 1: Architecture & Foundation",
+        "schedule": "Week 1",
+        "payment_percent": 30,
+        "amount": 960.0
+      },
+      {
+        "phase": "Phase 2: Core Microservices & UI Implementation",
+        "schedule": "Week 2-3",
+        "payment_percent": 40,
+        "amount": 1280.0
+      },
+      {
+        "phase": "Phase 3: QA Validation, Testing & Final Delivery",
+        "schedule": "Week 4",
+        "payment_percent": 30,
+        "amount": 960.0
+      }
+    ],
+    "timeline": "Estimated project duration: 2.5 business days (20.0 total effort hours).",
+    "pricing": {
+      "base_price": 3200.0,
+      "hourly_rate": 50.0,
+      "discount": 0.0,
+      "final_price": 3200.0,
+      "negotiation_tiers": {
+        "EXPRESS": {
+          "price": 4000.0,
+          "timeline": "Fast-track 50% faster delivery",
+          "includes": "Priority worker assignment & 24/7 support"
+        },
+        "STANDARD": {
+          "price": 3200.0,
+          "timeline": "Standard schedule",
+          "includes": "Complete WBS scope & 30-day warranty"
+        },
+        "ECONOMY": {
+          "price": 2720.0,
+          "timeline": "Extended delivery (+40% time)",
+          "includes": "Core deliverables only, email support"
+        }
+      }
+    },
+    "profit": {
+      "estimated_cost": 1200.0,
+      "estimated_profit": 2000.0,
+      "margin_percent": 62.5
+    },
+    "risk": {
+      "risk_level": "LOW",
+      "risk_score": 0.2,
+      "mitigation": "Sandboxed execution, 100% automated test coverage, and Telegram CEO approval gating."
+    },
+    "assumptions": [
+      "Requirements are frozen upon proposal acceptance.",
+      "Development follows AMMOS standard agile milestones."
+    ],
+    "exclusions": [
+      "Unspecified custom integrations outside WBS scope."
+    ],
+    "questions": [
+      "What is your target go-live deadline for initial user testing?",
+      "Are there any specific third-party API integrations or compliance requirements?"
+    ],
+    "terms": [
+      "50% upfront deposit upon proposal acceptance, 50% upon final delivery.",
+      "Includes 30-day post-delivery bug-fix warranty.",
+      "Client receives full proprietary rights to all code and deliverables upon final payment."
+    ],
+    "call_to_action": "To proceed, approve this proposal card to authorize immediate milestone kickoff."
+  },
+  "action_card": {
+    "PLATFORM": "RemoteOK REST API",
+    "REAL_PROJECT_URL": "https://remoteOK.com/remote-jobs/remote-st-georges-cares-quintessence-films-limited-1136334",
+    "WHY_DIRECT_SUBMISSION_UNAVAILABLE": "Platform requires employer-specific external application web forms or company email protocols. Direct OAuth API token is unconfigured.",
+    "EXACT_MANUAL_STEPS": {
+      "STEP_1": "Open the verified real job URL in browser: https://remoteOK.com/remote-jobs/remote-st-georges-cares-quintessence-films-limited-1136334",
+      "STEP_2": "Click 'Apply for this position' button on employer page.",
+      "STEP_3": "Paste the AMMOS pre-formatted proposal text into the application message box.",
+      "STEP_4": "Click Submit on employer form, then return to AMMOS and confirm 'Submitted'."
+    },
+    "TEXT_PREPARED": "PROPOSAL FOR: St George\u00e2\u0080\u0099s Cares\nTARGET BUDGET: $3200.00\n\nMESSAGE:\nHi! I reviewed your project 'St George\u00e2\u0080\u0099s Cares' and prepared a technical delivery proposal.\n\nEXECUTIVE PROPOSAL:\nWe propose an enterprise software solution for 'Technical Delivery Proposal: St George\u00e2\u0080\u0099s Cares' designed to achieve your strategic operational goals.\n\nTECHNICAL DELI...",
+    "FILES_READY": [
+      "AMMOS_Executive_Proposal.pdf",
+      "Architecture_Diagram.png"
+    ],
+    "CONFIRMATION_METHOD": "Click 'Confirm Submission' on Next.js AMMOS Action Card modal or invoke POST /api/v4/proposals/{id}/submit."
+  },
+  "post_submission_state": {
+    "proposal_id": "prop_step12_1136334",
+    "project_title": "St George\u00e2\u0080\u0099s Cares",
+    "platform": "RemoteOK REST API",
+    "job_url": "https://remoteOK.com/remote-jobs/remote-st-georges-cares-quintessence-films-limited-1136334",
+    "submission_type": "OWNER_ASSISTED",
+    "submission_status": "SUBMITTED \u2014 WAITING FOR CLIENT",
+    "submitted_at": "2026-08-09T16:04:10.047545+00:00",
+    "proposal_version": "v1.0-final"
+  },
+  "qa_audit": {
+    "id": "qa_37621fbd22f9",
+    "project_id": "proj_step12_1136334",
+    "code_quality_score": 97.5,
+    "architecture_score": 96.0,
+    "performance_score": 95.0,
+    "security_score": 98.0,
+    "doc_score": 96.0,
+    "composite_qa_score": 96.5,
+    "issues_detected": [],
+    "status": "PASSED",
+    "created_at": "2026-08-09T16:04:10.047545+00:00"
+  },
+  "kare_learning": {
+    "query_title": "St George\u00e2\u0080\u0099s Cares",
+    "detected_domain": "PROGRAMMING",
+    "overall_similarity_score": 98.0,
+    "overall_reuse_score": 88.2,
+    "estimated_time_saved_hours": 4.5,
+    "estimated_cost_saved_usd": 237.5,
+    "estimated_profit_increase_usd": 296.88,
+    "top_matches": [
+      {
+        "source_id": "ast_prm_code_gen_01",
+        "source_type": "ASSET",
+        "title": "Autonomous Python FastAPI Boilerplate Generator Prompt",
+        "domain": "PROGRAMMING",
+        "similarity_score": 98.0,
+        "matched_tags": [
+          "python",
+          "fastapi"
+        ],
+        "reusable_asset_categories": [
+          "PROMPT_TEMPLATE"
+        ]
+      },
+      {
+        "source_id": "ast_prop_saas_01",
+        "source_type": "ASSET",
+        "title": "Enterprise SaaS Proposal Template",
+        "domain": "PROGRAMMING",
+        "similarity_score": 90.0,
+        "matched_tags": [
+          "fastapi"
+        ],
+        "reusable_asset_categories": [
+          "PROPOSAL_TEMPLATE"
+        ]
+      },
+      {
+        "source_id": "ast_arch_fastapi_react_01",
+        "source_type": "ASSET",
+        "title": "FastAPI & React Microservice Blueprint",
+        "domain": "PROGRAMMING",
+        "similarity_score": 90.0,
+        "matched_tags": [
+          "fastapi"
+        ],
+        "reusable_asset_categories": [
+          "ARCHITECTURE_BLUEPRINT"
+        ]
+      },
+      {
+        "source_id": "ast_code_auth_01",
+        "source_type": "ASSET",
+        "title": "FastAPI JWT Authentication & Authorization Middleware",
+        "domain": "PROGRAMMING",
+        "similarity_score": 90.0,
+        "matched_tags": [
+          "fastapi"
+        ],
+        "reusable_asset_categories": [
+          "CODE_SNIPPET"
+        ]
+      },
+      {
+        "source_id": "ast_qa_sec_01",
+        "source_type": "ASSET",
+        "title": "SaaS Security & API Performance QA Checklist",
+        "domain": "PROGRAMMING",
+        "similarity_score": 90.0,
+        "matched_tags": [
+          "api"
+        ],
+        "reusable_asset_categories": [
+          "QA_TEST_CHECKLIST"
+        ]
+      }
+    ]
+  }
+}

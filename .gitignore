@@ -1,0 +1,67 @@
+# Environments & Secrets
+.env
+.env.local
+.env.production
+.env.development
+*.env
+
+# Python & Dependencies
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node & Frontend
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+out/
+frontend/out/
+.turbo/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Storage, Backups & Temporary Files
+storage/backups/*
+artifacts/
+*.log
+*.sqlite
+*.db
+
+# OS Files & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.venv/
+__pycache__/
+.env.*
+deployment/.env.production
+frontend/.env*.local
+!.env.example
+!deployment/production.env.example
+!frontend/.env.example
+storage/identity_store.json
+storage/storage_data/
+storage/logs/
+*.tsbuildinfo
+frontend/tsconfig.tsbuildinfo
+*.pid
+FINAL_AMMOS_RELEASE_REPORT.md
+LIVE_END_TO_END_BUSINESS_TEST_REPORT.md
+STEP_3B_FINAL_PHONE_AUTH_RESPONSIVE_REPORT.md
+STEP_3C_REMOTE_ACCESS_OPERATIONALIZATION_REPORT.md
+START_REMOTE_TUNNEL.bat
+scripts/run_live_test.py
+scripts/live_test_results.json

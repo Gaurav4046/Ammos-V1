@@ -1,0 +1,17 @@
+{
+  "status": "NO_VERIFIED_REAL_FREELANCE_TASK_FOUND",
+  "sources_checked": [
+    {
+      "name": "RemoteOK REST API",
+      "url": "https://remoteok.com/api"
+    },
+    {
+      "name": "WeWorkRemotely RSS Feed",
+      "url": "https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss"
+    },
+    {
+      "name": "Reddit r/forhire",
+      "url": "https://www.reddit.com/r/forhire/new.json"
+    }
+  ]
+}

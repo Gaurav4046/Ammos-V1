@@ -1,0 +1,170 @@
+[
+  {
+    "test_name": "1. First Setup Status Probe",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "2. CEO Login (Valid Credentials)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "3. Wrong Credentials Login (Must Fail 401)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "4. Random Credentials (Must Fail 401)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "5. Logout Session Endpoint",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "6. Invalid Token Request (Must Fail 401)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "7. Direct Protected Route Without Session (Must Fail 401)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "8. CEO Full Authorized Access",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "9. Manager Access Restrictions (RBAC Enforced)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "10. Employee Accessing CEO Secrets (Must Fail 403)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "11. Role Escalation Attempt Prevention (Must Fail 401/403)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "12. Users & Access Directory (CEO Authorized)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "13. Profile Settings Update API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "14. Profile Photo Update API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "15. Profile Editing (Role Remains Read-Only)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "16. Password Change (Requires Valid Current Password)",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "17. Active Sessions / User Context API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "18. Security Settings & Secrets Protection",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "19. Executive Dashboard API Endpoint",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "20. Repository Health % API Endpoint",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "21. Storage Manager Metrics & 15 GB Target API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "22. Subscription Center Providers API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "23. Notifications & Command Center API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "24. Telegram Integration Webhook",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "25. Live Runtime Monitoring Readiness Probe",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "26. System Settings Config API",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "27. Standardized 404 Error Handling",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  },
+  {
+    "test_name": "28. Standardized Global Health Endpoint",
+    "status": "PASS",
+    "error": null,
+    "fix_applied": null
+  }
+]

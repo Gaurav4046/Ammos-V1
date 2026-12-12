@@ -1,0 +1,15 @@
+[Unit]
+Description=AMMOS & YDB AI Agency OS Daemon Service
+After=network.target postgresql.service redis.service
+
+[Service]
+Type=simple
+User=lenovo
+WorkingDirectory=/home/lenovo/YBD_1Business
+ExecStart=/usr/local/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 4
+Restart=always
+RestartSec=5s
+Environment=ENVIRONMENT=production
+
+[Install]
+WantedBy=multi-user.target
