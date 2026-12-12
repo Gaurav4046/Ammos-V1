@@ -57,13 +57,15 @@ class NativeQueueManager:
         async with self._redis_lock:
             if self._redis_checked:
                 return self._redis if self._redis_available else None
+            is_loopback = any(h in (self.redis_url or "").lower() for h in ("localhost", "127.0.0.1", "::1"))
+            connect_timeout = 0.05 if is_loopback else 0.5
             try:
                 if self._redis is None:
                     self._redis = aioredis.from_url(
                         self.redis_url,
                         decode_responses=True,
-                        socket_connect_timeout=0.5,
-                        socket_timeout=1.0,
+                        socket_connect_timeout=connect_timeout,
+                        socket_timeout=0.25 if is_loopback else 1.0,
                         max_connections=getattr(settings, "REDIS_MAX_CONNECTIONS", 50),
                     )
                 await self._redis.ping()
@@ -71,6 +73,7 @@ class NativeQueueManager:
                 self._redis_available = True
                 return self._redis
             except Exception as exc:
+                self._redis = None
                 if not self._redis_checked:
                     logger.warning("Redis unavailable; falling back to local asyncio queues", error=str(exc))
                 self._redis_checked = True

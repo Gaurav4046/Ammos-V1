@@ -16,7 +16,7 @@ from sqlalchemy import select
 from jose import jwt, JWTError
 
 from backend.config import settings
-from backend.models.identity import User, Role, UserRole, Session
+from backend.models.identity import User, Role, UserRole, Session, UserMetadata
 from backend.exceptions import AuthenticationError, AuthorizationError, ResourceNotFoundError, BusinessRuleValidationError
 from backend.logging import logger
 
@@ -70,14 +70,95 @@ class IdentityService:
         except Exception as e:
             logger.error(f"Failed to save identity store: {str(e)}")
 
+    def _has_real_db(self) -> bool:
+        return isinstance(self.db, AsyncSession)
+
+    async def _db_get_or_create_role(self, role_name: str, description: Optional[str] = None) -> Role:
+        role_upper = role_name.strip().upper()
+        role_res = await self.db.execute(select(Role).where(Role.name == role_upper, Role.is_deleted == False))
+        role_obj = role_res.scalar_one_or_none()
+        if not role_obj:
+            role_obj = Role(name=role_upper, description=description or f"{role_upper} Role")
+            self.db.add(role_obj)
+            await self.db.flush()
+        return role_obj
+
+    async def _db_get_user_by_email(self, email_clean: str) -> Optional[User]:
+        stmt = select(User).where(User.email == email_clean, User.is_deleted == False)
+        return (await self.db.execute(stmt)).scalar_one_or_none()
+
+    async def _db_get_user_role(self, user_obj: User) -> str:
+        stmt = (
+            select(Role.name)
+            .join(UserRole, UserRole.role_id == Role.id)
+            .where(UserRole.user_id == user_obj.id, Role.is_deleted == False)
+            .limit(1)
+        )
+        role_name = (await self.db.execute(stmt)).scalar_one_or_none()
+        if role_name:
+            return str(role_name).upper()
+        return "CEO" if user_obj.is_superuser else "EMPLOYEE"
+
+    async def _db_get_user_metadata(self, user_id: uuid.UUID) -> Dict[str, Optional[str]]:
+        stmt = select(UserMetadata).where(UserMetadata.user_id == user_id)
+        rows = (await self.db.execute(stmt)).scalars().all()
+        return {r.key: r.value for r in rows}
+
+    async def _db_upsert_user_metadata(self, user_id: uuid.UUID, updates: Dict[str, Optional[str]]) -> None:
+        stmt = select(UserMetadata).where(UserMetadata.user_id == user_id)
+        existing = {r.key: r for r in (await self.db.execute(stmt)).scalars().all()}
+        for k, v in updates.items():
+            if v is None:
+                continue
+            val_str = str(v)
+            if k in existing:
+                existing[k].value = val_str
+            else:
+                self.db.add(UserMetadata(user_id=user_id, key=k, value=val_str))
+        await self.db.flush()
+
+    async def _db_mirror_user_record(self, rec: Dict[str, Any]) -> User:
+        email_clean = rec["email"].strip().lower()
+        existing = await self._db_get_user_by_email(email_clean)
+        if existing:
+            return existing
+        user_id = uuid.UUID(str(rec["id"]))
+        role_name = str(rec.get("role", "EMPLOYEE")).upper()
+        role_obj = await self._db_get_or_create_role(role_name)
+        combined_hash = f"{rec['salt']}:{rec['password_hash']}"
+        db_user = User(
+            id=user_id,
+            email=email_clean,
+            password_hash=combined_hash,
+            full_name=rec.get("full_name") or email_clean.split("@")[0].capitalize(),
+            is_active=True if rec.get("is_active") is None else bool(rec.get("is_active")),
+            is_superuser=bool(rec.get("is_superuser", role_name == "CEO")),
+            avatar_url=rec.get("profile_photo") or None,
+        )
+        self.db.add(db_user)
+        await self.db.flush()
+        self.db.add(UserRole(user_id=db_user.id, role_id=role_obj.id))
+        await self.db.flush()
+        await self._db_upsert_user_metadata(
+            db_user.id,
+            {
+                "company": rec.get("company") or rec.get("company_name"),
+                "timezone": rec.get("timezone"),
+                "currency": rec.get("currency"),
+                "language": rec.get("language"),
+                "profile_photo": rec.get("profile_photo"),
+            },
+        )
+        return db_user
+
     def is_system_initialized(self) -> bool:
         """Returns True if CEO account has been set up via First Setup Wizard."""
         store = self._load_identity_store()
         return bool(store.get("initialized", False) and len(store.get("users", {})) > 0)
 
     async def is_system_initialized_async(self) -> bool:
-        """Check both SQL database (when connected) and local store for existing CEO/admin users."""
-        if self.db:
+        """Check SQL database (persistent source of truth) and local store for existing users."""
+        if self._has_real_db():
             try:
                 res = await self.db.execute(select(User.id).where(User.is_deleted == False).limit(1))
                 if res.scalar_one_or_none() is not None:
@@ -86,11 +167,7 @@ class IdentityService:
                 logger.warning("DB initialization check fallback", error=str(exc))
         return self.is_system_initialized()
 
-    def _validate_bootstrap_request(self, setup_data: Dict[str, Any]) -> None:
-        if self.is_system_initialized():
-            raise AuthorizationError(
-                message="System is already initialized. First-run CEO setup is locked."
-            )
+    def _validate_setup_fields(self, setup_data: Dict[str, Any]) -> None:
         if settings.SETUP_BOOTSTRAP_TOKEN:
             provided = setup_data.get("bootstrap_token") or ""
             if not hmac.compare_digest(provided, settings.SETUP_BOOTSTRAP_TOKEN):
@@ -102,6 +179,13 @@ class IdentityService:
             raise BusinessRuleValidationError(message="A valid executive email address is required.", error_id="ERR_SETUP_EMAIL")
         if len(password) < 8:
             raise BusinessRuleValidationError(message="Password must be at least 8 characters long.", error_id="ERR_SETUP_PWD")
+
+    def _validate_bootstrap_request(self, setup_data: Dict[str, Any]) -> None:
+        if self.is_system_initialized():
+            raise AuthorizationError(
+                message="System is already initialized. First-run CEO setup is locked."
+            )
+        self._validate_setup_fields(setup_data)
 
     def create_first_ceo_account(self, setup_data: Dict[str, Any]) -> Dict[str, Any]:
         """First Run Setup Wizard handler for CEO account creation (locked once initialized)."""
@@ -172,43 +256,45 @@ class IdentityService:
         }
 
     async def create_first_ceo_account_async(self, setup_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Async First Run Setup supporting PostgreSQL/SQLite persistence + store lock."""
+        """Async First Run Setup persisting CEO account to PostgreSQL/SQLite + local JSON cache."""
         if await self.is_system_initialized_async():
             raise AuthorizationError(
                 message="System is already initialized. First-run CEO setup is locked."
             )
+        self._validate_setup_fields(setup_data)
         res = self.create_first_ceo_account(setup_data)
-        if self.db:
-            try:
-                user_id = uuid.UUID(res["user"]["id"])
-                store_rec = self._load_identity_store()["users"][res["user"]["email"]]
-                combined_hash = f"{store_rec['salt']}:{store_rec['password_hash']}"
-                role_res = await self.db.execute(select(Role).where(Role.name == "CEO"))
-                ceo_role = role_res.scalar_one_or_none()
-                if not ceo_role:
-                    ceo_role = Role(name="CEO", description="Chief Executive Officer (Level 7 Authority)")
-                    self.db.add(ceo_role)
-                    await self.db.flush()
-                db_user = User(
-                    id=user_id,
-                    email=res["user"]["email"],
-                    password_hash=combined_hash,
-                    full_name=res["user"]["full_name"],
-                    is_active=True,
-                    is_superuser=True,
-                )
-                self.db.add(db_user)
-                await self.db.flush()
-                self.db.add(UserRole(user_id=db_user.id, role_id=ceo_role.id))
-                await self.db.flush()
-            except Exception as exc:
-                logger.warning("Could not mirror CEO bootstrap to SQL DB", error=str(exc))
+        if self._has_real_db():
+            user_id = uuid.UUID(res["user"]["id"])
+            store_rec = self._load_identity_store()["users"][res["user"]["email"]]
+            combined_hash = f"{store_rec['salt']}:{store_rec['password_hash']}"
+            ceo_role = await self._db_get_or_create_role("CEO", "Chief Executive Officer (Level 7 Authority)")
+            db_user = User(
+                id=user_id,
+                email=res["user"]["email"],
+                password_hash=combined_hash,
+                full_name=res["user"]["full_name"],
+                is_active=True,
+                is_superuser=True,
+            )
+            self.db.add(db_user)
+            await self.db.flush()
+            self.db.add(UserRole(user_id=db_user.id, role_id=ceo_role.id))
+            await self.db.flush()
+            await self._db_upsert_user_metadata(
+                db_user.id,
+                {
+                    "company": res["user"].get("company_name"),
+                    "timezone": setup_data.get("timezone", "UTC"),
+                    "currency": setup_data.get("currency", "USD"),
+                    "language": setup_data.get("language", "en"),
+                },
+            )
         return res
 
     async def authenticate_user(
         self, email: str, password_plain: str, remember_me: bool = False
     ) -> Dict[str, Any]:
-        """Authenticate user against stored hashed password (no unauthenticated fallback, no hardcoded passwords)."""
+        """Authenticate user against persistent PostgreSQL DB (primary) or local store fallback."""
         email_clean = email.strip().lower()
         pwd_clean = password_plain.strip()
 
@@ -217,13 +303,41 @@ class IdentityService:
 
         store = self._load_identity_store()
         users = store.get("users", {})
-
-        # If system is not initialized, error out prompting wizard
-        if not store.get("initialized", False) or not users:
-            raise AuthenticationError(message="System uninitialized. Please complete the First Setup Wizard.")
-
         user_info = None
-        if email_clean in users:
+        db_checked_found = False
+
+        # 1. Persistent Database Authentication (Primary in Cloud / Production)
+        if self._has_real_db():
+            user_obj = await self._db_get_user_by_email(email_clean)
+            if user_obj is not None:
+                db_checked_found = True
+                if not user_obj.is_active:
+                    raise AuthenticationError(message="Account is disabled. Access denied.")
+
+                stored = user_obj.password_hash or ""
+                if ":" in stored:
+                    salt, pwd_hash = stored.split(":", 1)
+                else:
+                    salt, pwd_hash = "", stored
+
+                if _verify_password(pwd_clean, pwd_hash, salt):
+                    role_name = await self._db_get_user_role(user_obj)
+                    meta = await self._db_get_user_metadata(user_obj.id)
+                    user_info = {
+                        "id": str(user_obj.id),
+                        "email": user_obj.email,
+                        "full_name": user_obj.full_name,
+                        "role": role_name,
+                        "is_superuser": bool(user_obj.is_superuser or role_name == "CEO"),
+                        "company": meta.get("company") or "YDB AI Enterprise",
+                        "timezone": meta.get("timezone") or "UTC",
+                        "currency": meta.get("currency") or "USD",
+                        "language": meta.get("language") or "en",
+                        "profile_photo": meta.get("profile_photo") or (user_obj.avatar_url or ""),
+                    }
+
+        # 2. Local Identity Store fallback (only when user is not yet in SQL DB or no real DB session)
+        if not user_info and not db_checked_found and email_clean in users:
             record = users[email_clean]
             if record.get("is_active", True) is False:
                 raise AuthenticationError(message="Account is disabled. Access denied.")
@@ -235,37 +349,21 @@ class IdentityService:
                     "full_name": record["full_name"],
                     "role": record["role"],
                     "is_superuser": record.get("is_superuser", True if record["role"] == "CEO" else False),
-                    "company": record.get("company", "YDB AI Enterprise"),
+                    "company": record.get("company") or record.get("company_name") or "YDB AI Enterprise",
                     "timezone": record.get("timezone", "UTC"),
                     "currency": record.get("currency", "USD"),
                     "language": record.get("language", "en"),
-                    "profile_photo": record.get("profile_photo", "")
+                    "profile_photo": record.get("profile_photo", ""),
                 }
-
-        # Fallback to DB check if available (MUST VERIFY PASSWORD HASH)
-        if not user_info and self.db:
-            try:
-                stmt = select(User).where(User.email == email_clean, User.is_deleted == False)
-                result = await self.db.execute(stmt)
-                user_obj = result.scalar_one_or_none()
-                if user_obj and user_obj.is_active:
-                    stored = getattr(user_obj, "password_hash", "") or ""
-                    salt = getattr(user_obj, "salt", None)
-                    pwd_hash = stored
-                    if not salt and ":" in stored:
-                        salt, pwd_hash = stored.split(":", 1)
-                    if salt and _verify_password(pwd_clean, pwd_hash, salt):
-                        user_info = {
-                            "id": str(user_obj.id),
-                            "email": user_obj.email,
-                            "full_name": user_obj.full_name,
-                            "role": "CEO" if user_obj.is_superuser else "ADMIN",
-                            "is_superuser": user_obj.is_superuser,
-                        }
-            except Exception as e:
-                logger.warning(f"Database user lookup fallback error: {str(e)}")
+                if self._has_real_db():
+                    try:
+                        await self._db_mirror_user_record(record)
+                    except Exception as exc:
+                        logger.warning("Could not backfill local user into SQL DB", error=str(exc))
 
         if not user_info:
+            if not await self.is_system_initialized_async():
+                raise AuthenticationError(message="System uninitialized. Please complete the First Setup Wizard.")
             raise AuthenticationError(message="Invalid email or password.")
 
         # Duration
@@ -283,8 +381,8 @@ class IdentityService:
 
         token = jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
-        # Log audit
-        store["audit_logs"].append({
+        # Log audit non-fatally to local JSON store if writable
+        store.setdefault("audit_logs", []).append({
             "event": "USER_LOGIN_SUCCESS",
             "email": email_clean,
             "role": user_info["role"],
@@ -300,14 +398,29 @@ class IdentityService:
         }
 
     async def verify_session(self, token: str) -> Dict[str, Any]:
-        """Decode token and verify active user session."""
+        """Decode token and verify active user session against persistent DB or local store."""
         try:
             payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
-            email = payload.get("email")
+            email = (payload.get("email") or "").strip().lower()
+            if self._has_real_db() and email:
+                user_obj = await self._db_get_user_by_email(email)
+                if user_obj is not None:
+                    if not user_obj.is_active:
+                        raise AuthenticationError(message="Account is disabled.")
+                    role_name = await self._db_get_user_role(user_obj)
+                    return {
+                        "valid": True,
+                        "user": {
+                            "id": str(user_obj.id),
+                            "email": user_obj.email,
+                            "full_name": user_obj.full_name,
+                            "role": role_name,
+                            "is_superuser": bool(user_obj.is_superuser or role_name == "CEO"),
+                        },
+                    }
+
             store = self._load_identity_store()
             users = store.get("users", {})
-            
-            # Check if user is disabled or revoked
             if email in users and users[email].get("is_active", True) is False:
                 raise AuthenticationError(message="Account is disabled.")
 
@@ -333,21 +446,33 @@ class IdentityService:
         users = store.get("users", {})
 
         if email:
-            rec = users.get(email.strip().lower())
-            if rec and rec.get("role") == "CEO" and rec.get("is_active", True):
-                return _verify_password(clean, rec["password_hash"], rec["salt"])
-            if self.db:
-                try:
-                    stmt = select(User).where(User.email == email.strip().lower(), User.is_deleted == False)
-                    user_obj = (await self.db.execute(stmt)).scalar_one_or_none()
-                    if user_obj and user_obj.is_superuser and user_obj.is_active:
+            email_clean = email.strip().lower()
+            if self._has_real_db():
+                user_obj = await self._db_get_user_by_email(email_clean)
+                if user_obj is not None:
+                    if not user_obj.is_active:
+                        return False
+                    role_name = await self._db_get_user_role(user_obj)
+                    if role_name == "CEO" or user_obj.is_superuser:
                         stored = user_obj.password_hash or ""
                         if ":" in stored:
                             salt, pwd_hash = stored.split(":", 1)
                             return _verify_password(clean, pwd_hash, salt)
-                except Exception as exc:
-                    logger.warning("DB verify_ceo_pin check error", error=str(exc))
+                    return False
+
+            rec = users.get(email_clean)
+            if rec and rec.get("role") == "CEO" and rec.get("is_active", True):
+                return _verify_password(clean, rec["password_hash"], rec["salt"])
             return False
+
+        if self._has_real_db():
+            res = await self.db.execute(select(User).where(User.is_superuser == True, User.is_active == True, User.is_deleted == False))
+            for user_obj in res.scalars().all():
+                stored = user_obj.password_hash or ""
+                if ":" in stored:
+                    salt, pwd_hash = stored.split(":", 1)
+                    if _verify_password(clean, pwd_hash, salt):
+                        return True
 
         for _, rec in users.items():
             if rec.get("role") == "CEO" and rec.get("is_active", True):
@@ -509,5 +634,269 @@ class IdentityService:
         })
         self._save_identity_store(store)
 
+        return {"success": True, "message": "Password changed successfully."}
+
+    async def get_me_async(self, user_ctx: Dict[str, Any]) -> Dict[str, Any]:
+        """Return active authenticated session context enriched from persistent DB."""
+        email_clean = (user_ctx.get("email") or "").strip().lower()
+        if self._has_real_db() and email_clean:
+            user_obj = await self._db_get_user_by_email(email_clean)
+            if user_obj is not None:
+                if not user_obj.is_active:
+                    raise AuthenticationError(message="Account is disabled. Access denied.")
+                role_name = await self._db_get_user_role(user_obj)
+                meta = await self._db_get_user_metadata(user_obj.id)
+                return {
+                    **user_ctx,
+                    "sub": str(user_obj.id),
+                    "id": str(user_obj.id),
+                    "email": user_obj.email,
+                    "full_name": user_obj.full_name,
+                    "role": role_name,
+                    "is_superuser": bool(user_obj.is_superuser or role_name == "CEO"),
+                    "company": meta.get("company"),
+                    "timezone": meta.get("timezone", "UTC"),
+                    "currency": meta.get("currency", "USD"),
+                    "language": meta.get("language", "en"),
+                    "profile_photo": meta.get("profile_photo") or user_obj.avatar_url,
+                }
+        return user_ctx
+
+    async def create_user_async(self, creator_role: str, user_data: Dict[str, Any]) -> Dict[str, Any]:
+        """CEO only: Create Admin, Manager, Employee, or Viewer account persistently in DB + JSON cache."""
+        if str(creator_role).upper() != "CEO":
+            raise AuthenticationError(message="CEO Authorization Required to create new user accounts.")
+
+        email_clean = user_data["email"].strip().lower()
+        if not email_clean or "@" not in email_clean:
+            raise BusinessRuleValidationError(message="A valid email address is required.", error_id="ERR_USER_EMAIL")
+        password = user_data.get("password", "")
+        if len(password) < 8:
+            raise BusinessRuleValidationError(message="Password must be at least 8 characters long.", error_id="ERR_USER_PWD")
+
+        role = str(user_data.get("role", "EMPLOYEE")).upper()
+        if role not in ["ADMIN", "MANAGER", "EMPLOYEE", "VIEWER"]:
+            raise AuthenticationError(message="Invalid role. Must be ADMIN, MANAGER, EMPLOYEE, or VIEWER.")
+
+        if self._has_real_db():
+            existing = await self._db_get_user_by_email(email_clean)
+            if existing is not None:
+                raise AuthenticationError(message=f"User account {email_clean} already exists.")
+
+        store = self._load_identity_store()
+        users = store.get("users", {})
+        if email_clean in users and not self._has_real_db():
+            raise AuthenticationError(message=f"User account {email_clean} already exists.")
+
+        pwd_hash_info = _hash_password(password)
+        new_id = str(uuid.uuid4())
+        full_name = user_data.get("full_name", email_clean.split("@")[0].capitalize())
+
+        if self._has_real_db():
+            role_obj = await self._db_get_or_create_role(role)
+            db_user = User(
+                id=uuid.UUID(new_id),
+                email=email_clean,
+                password_hash=f"{pwd_hash_info['salt']}:{pwd_hash_info['hash']}",
+                full_name=full_name,
+                is_active=True,
+                is_superuser=False,
+            )
+            self.db.add(db_user)
+            await self.db.flush()
+            self.db.add(UserRole(user_id=db_user.id, role_id=role_obj.id))
+            await self.db.flush()
+            await self._db_upsert_user_metadata(
+                db_user.id,
+                {
+                    "company": user_data.get("company", "YDB AI Agency"),
+                    "timezone": user_data.get("timezone", "UTC"),
+                    "currency": user_data.get("currency", "USD"),
+                    "language": user_data.get("language", "en"),
+                },
+            )
+
+        users[email_clean] = {
+            "id": new_id,
+            "email": email_clean,
+            "full_name": full_name,
+            "role": role,
+            "is_superuser": False,
+            "is_active": True,
+            "password_hash": pwd_hash_info["hash"],
+            "salt": pwd_hash_info["salt"],
+            "company": user_data.get("company", "YDB AI Agency"),
+            "timezone": user_data.get("timezone", "UTC"),
+            "currency": user_data.get("currency", "USD"),
+            "language": user_data.get("language", "en"),
+            "created_at": datetime.utcnow().isoformat(),
+        }
+        store["users"] = users
+        store.setdefault("audit_logs", []).append({
+            "event": "USER_CREATED",
+            "email": email_clean,
+            "role": role,
+            "created_by": "CEO",
+            "timestamp": datetime.utcnow().isoformat(),
+        })
+        self._save_identity_store(store)
+        return {"success": True, "message": f"User {email_clean} created successfully.", "user_id": new_id}
+
+    async def list_users_async(self, creator_role: str) -> List[Dict[str, Any]]:
+        """CEO/Admin: List all registered user accounts from DB (primary) or JSON store."""
+        if str(creator_role).upper() not in ["CEO", "ADMIN"]:
+            raise AuthenticationError(message="Authorization Required to view user directory.")
+
+        if self._has_real_db():
+            db_users = (await self.db.execute(select(User).where(User.is_deleted == False).order_by(User.created_at.asc()))).scalars().all()
+            if db_users:
+                res = []
+                for u in db_users:
+                    role_name = await self._db_get_user_role(u)
+                    meta = await self._db_get_user_metadata(u.id)
+                    res.append({
+                        "id": str(u.id),
+                        "email": u.email,
+                        "full_name": u.full_name,
+                        "role": role_name,
+                        "is_active": u.is_active,
+                        "company": meta.get("company", ""),
+                        "timezone": meta.get("timezone", "UTC"),
+                        "created_at": u.created_at.isoformat() if u.created_at else "",
+                    })
+                return res
+        return self.list_users(creator_role)
+
+    async def set_user_status_async(self, creator_role: str, target_email: str, is_active: bool) -> Dict[str, Any]:
+        """CEO only: Enable or disable user account persistently in DB + JSON cache."""
+        if str(creator_role).upper() != "CEO":
+            raise AuthenticationError(message="CEO Authorization Required to modify user access status.")
+
+        email_clean = target_email.strip().lower()
+        found_in_db = False
+
+        if self._has_real_db():
+            user_obj = await self._db_get_user_by_email(email_clean)
+            if user_obj is not None:
+                found_in_db = True
+                role_name = await self._db_get_user_role(user_obj)
+                if role_name == "CEO" or user_obj.is_superuser:
+                    raise AuthenticationError(message="Cannot disable the CEO account.")
+                user_obj.is_active = is_active
+                await self.db.flush()
+
+        store = self._load_identity_store()
+        users = store.get("users", {})
+        if not found_in_db and email_clean not in users:
+            raise ResourceNotFoundError("User", email_clean)
+
+        if email_clean in users:
+            if users[email_clean].get("role") == "CEO":
+                raise AuthenticationError(message="Cannot disable the CEO account.")
+            users[email_clean]["is_active"] = is_active
+            store["users"] = users
+            store.setdefault("audit_logs", []).append({
+                "event": "USER_STATUS_UPDATED",
+                "target_email": email_clean,
+                "is_active": is_active,
+                "timestamp": datetime.utcnow().isoformat(),
+            })
+            self._save_identity_store(store)
+
+        return {"success": True, "target_email": email_clean, "is_active": is_active}
+
+    async def update_profile_async(self, email: str, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Persist user profile updates in DB + JSON store (Role remains strictly read-only)."""
+        email_clean = email.strip().lower()
+        db_user = await self._db_get_user_by_email(email_clean) if self._has_real_db() else None
+
+        store = self._load_identity_store()
+        users = store.get("users", {})
+        rec = users.get(email_clean)
+
+        if db_user is None and rec is None:
+            raise ResourceNotFoundError("User", email_clean)
+
+        if db_user is not None:
+            if profile_data.get("full_name") is not None:
+                db_user.full_name = profile_data["full_name"]
+            if profile_data.get("profile_photo") is not None:
+                db_user.avatar_url = profile_data["profile_photo"]
+            await self.db.flush()
+            await self._db_upsert_user_metadata(
+                db_user.id,
+                {
+                    "company": profile_data.get("company"),
+                    "timezone": profile_data.get("timezone"),
+                    "currency": profile_data.get("currency"),
+                    "language": profile_data.get("language"),
+                    "profile_photo": profile_data.get("profile_photo"),
+                },
+            )
+            role_name = await self._db_get_user_role(db_user)
+            meta = await self._db_get_user_metadata(db_user.id)
+
+        if rec is not None:
+            for field in ["full_name", "company", "timezone", "currency", "language", "profile_photo"]:
+                if field in profile_data and profile_data[field] is not None:
+                    rec[field] = profile_data[field]
+            store["users"][email_clean] = rec
+            self._save_identity_store(store)
+
+        if db_user is not None:
+            return {
+                "id": str(db_user.id),
+                "email": db_user.email,
+                "full_name": db_user.full_name,
+                "role": role_name,
+                "company": meta.get("company"),
+                "timezone": meta.get("timezone"),
+                "currency": meta.get("currency"),
+                "language": meta.get("language"),
+                "profile_photo": meta.get("profile_photo") or db_user.avatar_url,
+            }
+        return self.update_profile(email_clean, profile_data)
+
+    async def change_password_async(self, email: str, current_pwd: str, new_pwd: str) -> Dict[str, Any]:
+        """Verify current password and persist new PBKDF2 hash in DB + local cache."""
+        email_clean = email.strip().lower()
+        if len(new_pwd or "") < 8:
+            raise BusinessRuleValidationError(message="New password must be at least 8 characters long.", error_id="ERR_PWD_LEN")
+
+        db_user = await self._db_get_user_by_email(email_clean) if self._has_real_db() else None
+        store = self._load_identity_store()
+        users = store.get("users", {})
+        rec = users.get(email_clean)
+
+        if db_user is None and rec is None:
+            raise ResourceNotFoundError("User", email_clean)
+
+        verified = False
+        if db_user is not None:
+            stored = db_user.password_hash or ""
+            if ":" in stored:
+                salt, pwd_hash = stored.split(":", 1)
+                verified = _verify_password(current_pwd, pwd_hash, salt)
+        elif rec is not None:
+            verified = _verify_password(current_pwd, rec["password_hash"], rec["salt"])
+
+        if not verified:
+            raise AuthenticationError(message="Current password is incorrect.")
+
+        pwd_info = _hash_password(new_pwd)
+        if db_user is not None:
+            db_user.password_hash = f"{pwd_info['salt']}:{pwd_info['hash']}"
+            await self.db.flush()
+
+        if rec is not None:
+            rec["password_hash"] = pwd_info["hash"]
+            rec["salt"] = pwd_info["salt"]
+            store["users"][email_clean] = rec
+        store.setdefault("audit_logs", []).append({
+            "event": "PASSWORD_CHANGED",
+            "email": email_clean,
+            "timestamp": datetime.utcnow().isoformat(),
+        })
+        self._save_identity_store(store)
         return {"success": True, "message": "Password changed successfully."}
 

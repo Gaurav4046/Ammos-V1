@@ -20,9 +20,10 @@ jobs:
           pip install -r requirements.txt pytest pytest-asyncio
       - name: Run Backend Test Suite
         env:
+          PYTHONPATH: .
           OLLAMA_HOST: http://127.0.0.1:19999
           ENVIRONMENT: development
-        run: pytest tests/ -q
+        run: python -m pytest tests/ -q
 
   frontend-build:
     runs-on: ubuntu-latest

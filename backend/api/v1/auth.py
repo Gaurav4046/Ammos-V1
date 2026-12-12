@@ -100,48 +100,71 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
 
 
 @auth_router.get("/me", summary="Get Current User Session Context")
-async def get_me(user_ctx: dict = Depends(get_current_user_context)):
+async def get_me(
+    user_ctx: dict = Depends(get_current_user_context),
+    db: AsyncSession = Depends(get_db),
+):
     """Get active authenticated session context."""
-    return user_ctx
+    service = IdentityService(db)
+    return await service.get_me_async(user_ctx)
 
 
 @auth_router.post("/profile", summary="Update User Profile (Role is read-only)")
-async def update_profile(body: ProfileUpdateRequest, user_ctx: dict = Depends(get_current_user_context)):
+async def update_profile(
+    body: ProfileUpdateRequest,
+    user_ctx: dict = Depends(get_current_user_context),
+    db: AsyncSession = Depends(get_db),
+):
     """Update profile settings for current user."""
-    service = IdentityService()
-    res = service.update_profile(user_ctx.get("email"), body.dict(exclude_unset=True))
+    service = IdentityService(db)
+    res = await service.update_profile_async(user_ctx.get("email"), body.model_dump(exclude_unset=True))
     return res
 
 
 @auth_router.post("/change-password", summary="Change Current User Password")
-async def change_password(body: ChangePasswordRequest, user_ctx: dict = Depends(get_current_user_context)):
+async def change_password(
+    body: ChangePasswordRequest,
+    user_ctx: dict = Depends(get_current_user_context),
+    db: AsyncSession = Depends(get_db),
+):
     """Change user password requiring current password verification."""
-    service = IdentityService()
-    res = service.change_password(user_ctx.get("email"), body.current_password, body.new_password)
+    service = IdentityService(db)
+    res = await service.change_password_async(user_ctx.get("email"), body.current_password, body.new_password)
     return res
 
 
 @auth_router.get("/users", summary="List Registered Users (CEO / Admin)")
-async def list_users(user_ctx: dict = Depends(get_current_user_context)):
+async def list_users(
+    user_ctx: dict = Depends(get_current_user_context),
+    db: AsyncSession = Depends(get_db),
+):
     """List all registered users in the organization."""
-    service = IdentityService()
-    res = service.list_users(user_ctx.get("role", ""))
+    service = IdentityService(db)
+    res = await service.list_users_async(user_ctx.get("role", ""))
     return res
 
 
 @auth_router.post("/users/create", summary="Create New User Account (CEO only)")
-async def create_user(body: CreateUserRequest, user_ctx: dict = Depends(get_current_user_context)):
-    """Create new Admin, Manager, or Employee account."""
-    service = IdentityService()
-    res = service.create_user(user_ctx.get("role", ""), body.dict())
+async def create_user(
+    body: CreateUserRequest,
+    user_ctx: dict = Depends(get_current_user_context),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create new Admin, Manager, Employee, or Viewer account."""
+    service = IdentityService(db)
+    res = await service.create_user_async(user_ctx.get("role", ""), body.model_dump())
     return res
 
 
 @auth_router.post("/users/status", summary="Enable / Disable User Account (CEO only)")
-async def toggle_user_status(body: ToggleUserStatusRequest, user_ctx: dict = Depends(get_current_user_context)):
+async def toggle_user_status(
+    body: ToggleUserStatusRequest,
+    user_ctx: dict = Depends(get_current_user_context),
+    db: AsyncSession = Depends(get_db),
+):
     """Toggle user active status."""
-    service = IdentityService()
-    res = service.set_user_status(user_ctx.get("role", ""), body.target_email, body.is_active)
+    service = IdentityService(db)
+    res = await service.set_user_status_async(user_ctx.get("role", ""), body.target_email, body.is_active)
     return res
 
 

@@ -1,0 +1,246 @@
+"""
+AMMOS V1 — Regression Tests for Phase 2 (PostgreSQL Persistent Auth Across Ephemeral Restarts)
+and Phase 3 (Cloud PostgreSQL URL Normalization & AsyncPG SSL Compatibility).
+"""
+
+import os
+import ssl
+import pytest
+import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from backend.app import app
+from backend.database import Base, build_async_engine, get_db, prepare_async_database_url
+from backend.services import identity_service as identity_mod
+from backend.services.identity_service import IdentityService, _hash_password
+from database.migrate import run_clean_migrations
+
+
+@pytest_asyncio.fixture
+async def isolated_persistent_auth_env(tmp_path, monkeypatch):
+    """Isolated clean SQL DB + removable local identity_store.json simulating ephemeral container restarts."""
+    db_file = tmp_path / "ammos_auth_persist.db"
+    db_url = f"sqlite+aiosqlite:///{db_file.as_posix()}"
+    id_file = tmp_path / "identity_store.json"
+
+    await run_clean_migrations(database_url=db_url, use_raw_sql_on_postgres=False)
+
+    engine = build_async_engine(db_url)
+    session_factory = async_sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False, autoflush=False)
+
+    async def override_get_db():
+        async with session_factory() as session:
+            try:
+                yield session
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                raise
+
+    monkeypatch.setattr(identity_mod, "IDENTITY_STORE_FILE", str(id_file))
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        yield {"id_file": id_file, "session_factory": session_factory, "db_url": db_url}
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_cloud_auth_survives_ephemeral_identity_store_wipe(isolated_persistent_auth_env):
+    """Verify /setup, /login, /me, /profile, /change-password, /users, /verify-pin, /logout persist in SQL DB when identity_store.json is wiped."""
+    id_file = isolated_persistent_auth_env["id_file"]
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        # 1. Fresh DB is uninitialized
+        assert (await client.get("/api/v1/auth/setup-status")).json()["initialized"] is False
+
+        # 2. First-run CEO setup succeeds once and locks afterwards
+        setup_res = await client.post(
+            "/api/v1/auth/setup",
+            json={
+                "ceo_name": "Cloud CEO",
+                "company_name": "AMMOS Cloud Corp",
+                "email": "cloud-ceo@ammos.local",
+                "password": "StrongCloudPassword1!",
+            },
+        )
+        assert setup_res.status_code == 200
+        token = setup_res.json()["access_token"]
+        ceo_h = {"Authorization": f"Bearer {token}"}
+
+        dup = await client.post(
+            "/api/v1/auth/setup",
+            json={
+                "ceo_name": "Second",
+                "company_name": "Dup",
+                "email": "second@ammos.local",
+                "password": "AnotherPassword1!",
+            },
+        )
+        assert dup.status_code == 403
+
+        # 3. Create secondary MANAGER user & update CEO profile before simulated container restart
+        cu = await client.post(
+            "/api/v1/auth/users/create",
+            headers=ceo_h,
+            json={
+                "email": "mgr@ammos.local",
+                "password": "ManagerPass123!",
+                "full_name": "Ops Manager",
+                "role": "MANAGER",
+                "company": "AMMOS Cloud Corp",
+            },
+        )
+        assert cu.status_code == 200
+
+        prof = await client.post(
+            "/api/v1/auth/profile",
+            headers=ceo_h,
+            json={"full_name": "Cloud CEO Updated", "company": "AMMOS Global LLC", "timezone": "Asia/Kolkata"},
+        )
+        assert prof.status_code == 200
+        assert prof.json()["company"] == "AMMOS Global LLC"
+
+        # 4. SIMULATE CONTAINER RESTART: completely delete ephemeral identity_store.json
+        assert id_file.exists()
+        id_file.unlink()
+        assert not id_file.exists()
+
+        # 5. Setup must remain locked purely from SQL DB
+        assert (await client.get("/api/v1/auth/setup-status")).json()["initialized"] is True
+
+        # 6. CEO login, /me, /verify-pin, /logout must all work purely from SQL DB
+        login_res = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "cloud-ceo@ammos.local", "password": "StrongCloudPassword1!"},
+        )
+        assert login_res.status_code == 200
+        ceo_token2 = login_res.json()["access_token"]
+        ceo_h2 = {"Authorization": f"Bearer {ceo_token2}"}
+
+        me_res = await client.get("/api/v1/auth/me", headers=ceo_h2)
+        assert me_res.status_code == 200
+        assert me_res.json()["full_name"] == "Cloud CEO Updated"
+        assert me_res.json()["company"] == "AMMOS Global LLC"
+
+        assert (await client.post("/api/v1/auth/verify-pin", headers=ceo_h2, json={"pin_or_password": "StrongCloudPassword1!"})).status_code == 200
+        assert (await client.post("/api/v1/auth/logout", headers=ceo_h2)).status_code == 200
+
+        # 7. User listing & status toggle persist in SQL DB with identity_store.json deleted
+        if id_file.exists():
+            id_file.unlink()
+        ulist = await client.get("/api/v1/auth/users", headers=ceo_h2)
+        assert ulist.status_code == 200
+        emails_roles = {u["email"]: u["role"] for u in ulist.json()}
+        assert emails_roles == {"cloud-ceo@ammos.local": "CEO", "mgr@ammos.local": "MANAGER"}
+
+        # MANAGER logs in and preserves MANAGER role (not hardcoded ADMIN)
+        mgr_login = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "mgr@ammos.local", "password": "ManagerPass123!"},
+        )
+        assert mgr_login.status_code == 200
+        assert mgr_login.json()["user"]["role"] == "MANAGER"
+
+        # Disable & re-enable MANAGER persistently
+        dis = await client.post(
+            "/api/v1/auth/users/status",
+            headers=ceo_h2,
+            json={"target_email": "mgr@ammos.local", "is_active": False},
+        )
+        assert dis.status_code == 200
+        assert (
+            await client.post("/api/v1/auth/login", json={"email": "mgr@ammos.local", "password": "ManagerPass123!"})
+        ).status_code == 401
+
+        en = await client.post(
+            "/api/v1/auth/users/status",
+            headers=ceo_h2,
+            json={"target_email": "mgr@ammos.local", "is_active": True},
+        )
+        assert en.status_code == 200
+
+        # 8. Password change persists across ephemeral identity_store.json deletion
+        cp = await client.post(
+            "/api/v1/auth/change-password",
+            headers=ceo_h2,
+            json={"current_password": "StrongCloudPassword1!", "new_password": "NewCloudPassword99!"},
+        )
+        assert cp.status_code == 200
+        if id_file.exists():
+            id_file.unlink()
+
+        assert (
+            await client.post("/api/v1/auth/login", json={"email": "cloud-ceo@ammos.local", "password": "StrongCloudPassword1!"})
+        ).status_code == 401
+        assert (
+            await client.post("/api/v1/auth/login", json={"email": "cloud-ceo@ammos.local", "password": "NewCloudPassword99!"})
+        ).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_local_json_user_backfills_into_db_on_login(isolated_persistent_auth_env):
+    """Verify an existing local JSON-only user can still log in and backfills cleanly into SQL DB."""
+    sf = isolated_persistent_auth_env["session_factory"]
+    id_file = isolated_persistent_auth_env["id_file"]
+
+    svc = IdentityService()
+    svc.create_first_ceo_account(
+        {
+            "ceo_name": "Local Dev CEO",
+            "company_name": "Local Studio",
+            "email": "local-dev@ammos.local",
+            "password": "LocalPassword123!",
+        }
+    )
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        res = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "local-dev@ammos.local", "password": "LocalPassword123!"},
+        )
+        assert res.status_code == 200
+
+    # Delete JSON store and verify login still works from backfilled DB row
+    id_file.unlink()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        res2 = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "local-dev@ammos.local", "password": "LocalPassword123!"},
+        )
+        assert res2.status_code == 200
+        assert res2.json()["user"]["role"] == "CEO"
+
+
+def test_cloud_postgres_url_normalization_and_ssl_mapping():
+    """Verify Render, Neon, Supabase, Docker Compose, and SQLite URL handling for asyncpg."""
+    # Render postgres://
+    u1, c1 = prepare_async_database_url("postgres://u:p@dpg-abc.render.com/ammos_db")
+    assert u1 == "postgresql+asyncpg://u:p@dpg-abc.render.com/ammos_db"
+    assert c1 == {}
+
+    # Neon postgresql:// + ?sslmode=require&channel_binding=require
+    u2, c2 = prepare_async_database_url(
+        "postgresql://u:p@ep-cool.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require&application_name=ammos"
+    )
+    assert "sslmode" not in u2 and "channel_binding" not in u2
+    assert "application_name=ammos" in u2
+    assert u2.startswith("postgresql+asyncpg://")
+    assert c2.get("ssl") == "require"
+
+    # Supabase verify-full
+    u3, c3 = prepare_async_database_url("postgresql+asyncpg://u:p@db.xyz.supabase.co:5432/postgres?sslmode=verify-full")
+    assert "sslmode" not in u3
+    assert isinstance(c3.get("ssl"), ssl.SSLContext)
+
+    # Local Docker Compose PostgreSQL
+    u4, c4 = prepare_async_database_url("postgresql+asyncpg://postgres:pw@postgres:5432/ammos_db")
+    assert u4 == "postgresql+asyncpg://postgres:pw@postgres:5432/ammos_db"
+    assert c4 == {}
+
+    # Build engine succeeds cleanly without asyncpg sslmode error
+    eng = build_async_engine("postgresql://u:p@ep-cool.neon.tech/neondb?sslmode=require&channel_binding=require")
+    assert eng.dialect.name == "postgresql"

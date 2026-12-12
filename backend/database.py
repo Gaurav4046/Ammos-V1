@@ -4,7 +4,9 @@ Version: 1.0
 Async SQLAlchemy 2.0 configuration for Supabase PostgreSQL.
 """
 
-from typing import AsyncGenerator
+import ssl as _ssl
+from typing import AsyncGenerator, Dict, Any, Tuple
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -15,21 +17,63 @@ from backend.config import settings
 from backend.logging import logger
 
 
+def prepare_async_database_url(database_url: str) -> Tuple[str, Dict[str, Any]]:
+    """
+    Normalize cloud PostgreSQL URLs (Render/Neon/Supabase/Railway) for asyncpg.
+    Strips unsupported libpq query params like sslmode/channel_binding and maps TLS options to connect_args['ssl'].
+    """
+    url = (database_url or "").strip()
+    if url.startswith("postgres://"):
+        url = "postgresql+asyncpg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+
+    if url.startswith("sqlite"):
+        return url, {"check_same_thread": False}
+
+    connect_args: Dict[str, Any] = {}
+    parsed = urlsplit(url)
+    if parsed.query:
+        kept_params = []
+        sslmode_val = None
+        ssl_val = None
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True):
+            kl = k.lower()
+            if kl == "sslmode":
+                sslmode_val = v.lower()
+            elif kl == "channel_binding":
+                continue
+            elif kl == "ssl":
+                ssl_val = v.lower()
+            else:
+                kept_params.append((k, v))
+
+        if sslmode_val in {"verify-ca", "verify-full"}:
+            connect_args["ssl"] = _ssl.create_default_context()
+        elif sslmode_val in {"require", "prefer", "allow"} or ssl_val in {"true", "1", "require"}:
+            connect_args["ssl"] = "require"
+
+        new_query = urlencode(kept_params)
+        url = urlunsplit((parsed.scheme, parsed.netloc, parsed.path, new_query, parsed.fragment))
+
+    return url, connect_args
+
+
 def build_async_engine(database_url: str = settings.DATABASE_URL):
-    """Build async engine supporting both PostgreSQL (asyncpg) and SQLite (aiosqlite)."""
-    is_sqlite = database_url.startswith("sqlite")
-    kwargs = {
-        "echo": False if settings.ENVIRONMENT.value == "production" else False,
+    """Build async engine supporting both PostgreSQL (asyncpg + SSL) and SQLite (aiosqlite)."""
+    clean_url, connect_args = prepare_async_database_url(database_url)
+    is_sqlite = clean_url.startswith("sqlite")
+    kwargs: Dict[str, Any] = {
+        "echo": False,
+        "connect_args": connect_args,
     }
-    if is_sqlite:
-        kwargs["connect_args"] = {"check_same_thread": False}
-    else:
+    if not is_sqlite:
         kwargs.update({
             "pool_size": settings.DATABASE_POOL_SIZE,
             "max_overflow": settings.DATABASE_MAX_OVERFLOW,
             "pool_pre_ping": True,
         })
-    return create_async_engine(database_url, **kwargs)
+    return create_async_engine(clean_url, **kwargs)
 
 
 # Create async engine with connection pooling settings

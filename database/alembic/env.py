@@ -10,14 +10,15 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 
 from backend.config import settings
-from backend.database import Base
+from backend.database import Base, build_async_engine, prepare_async_database_url
 import backend.models  # noqa: F401 - register all 76 tables
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+_clean_alembic_url, _ = prepare_async_database_url(settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", _clean_alembic_url)
 target_metadata = Base.metadata
 
 
@@ -35,11 +36,7 @@ def do_run_migrations(connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = build_async_engine(settings.DATABASE_URL)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()

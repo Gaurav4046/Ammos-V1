@@ -173,7 +173,9 @@ async def test_wave6_rest_api_endpoints():
         # 1. Run All Connectors POST /api/v6/marketplace/connectors/run-all
         run_all_res = await client.post("/api/v6/marketplace/connectors/run-all")
         assert run_all_res.status_code == 200
-        assert len(run_all_res.json()) >= 10
+        # Local non-mock connectors (manual_import, csv_import, website_scraper) yield >= 3 leads;
+        # live RSS adds more when outbound network is available, while unconfigured marketplaces stay NOT_CONFIGURED.
+        assert len(run_all_res.json()) >= 3
 
         # 2. Get Connector Statuses GET /api/v6/marketplace/connectors/status
         status_res = await client.get("/api/v6/marketplace/connectors/status")
