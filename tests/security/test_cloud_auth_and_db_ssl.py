@@ -441,10 +441,18 @@ async def test_telegram_config_aliases_status_and_redaction(monkeypatch):
     assert cfg_status["webhook_secret_present"] is False
     assert "FAKE_TEST_BOT_TOKEN" not in str(cfg_status)
 
-    # 2. Verify /api/v1/telegram/status enforces RBAC and never returns secrets
+    # 2. Verify /api/v1/telegram/status rejects invalid tokens, enforces login if enabled, and allows direct dashboard mode
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        bad_tok = await client.get("/api/v1/telegram/status", headers={"Authorization": "Bearer invalid.jwt"})
+        assert bad_tok.status_code == 401
+
+        monkeypatch.setattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", True)
         unauth = await client.get("/api/v1/telegram/status")
         assert unauth.status_code == 401
+        monkeypatch.setattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", False)
+
+        direct = await client.get("/api/v1/telegram/status")
+        assert direct.status_code == 200
 
         auth = await client.get("/api/v1/telegram/status", headers=make_ceo_auth_headers())
         assert auth.status_code == 200

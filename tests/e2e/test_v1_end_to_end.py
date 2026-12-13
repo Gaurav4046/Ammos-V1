@@ -104,19 +104,28 @@ def test_docker_sandbox_ast_and_fail_closed():
 
 
 @pytest.mark.asyncio
-async def test_phase10_end_to_end_v1_demonstration(clean_v1_env):
+async def test_phase10_end_to_end_v1_demonstration(clean_v1_env, monkeypatch):
     """
     Full 16-stage Phase 10 V1 End-to-End Demonstration + Security Regressions + Redis/Queue Lifecycle.
     """
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # 0. Security check: unauthenticated access to protected routes MUST return 401
-        assert (await client.get("/api/v1/ceo/dashboard")).status_code == 401
-        assert (await client.get("/api/v2/opportunities/")).status_code == 401
-        assert (await client.get("/api/v1/storage/classification")).status_code == 401
-        assert (await client.post("/api/v1/storage/cleanup", json={"category": "TEMPORARY"})).status_code == 401
-        assert (await client.post("/api/v1/auth/verify-pin", json={"pin_or_password": "1234"})).status_code == 401
+        # 0. Security & Direct-Access checks:
+        # Invalid/forged Bearer tokens and unconfigured/invalid webhooks MUST still return 401/503
+        bad_bearer = {"Authorization": "Bearer invalid.forged.token"}
+        assert (await client.get("/api/v1/ceo/dashboard", headers=bad_bearer)).status_code == 401
+        assert (await client.get("/api/v2/opportunities/", headers=bad_bearer)).status_code == 401
+        assert (await client.get("/api/v1/storage/classification", headers=bad_bearer)).status_code == 401
+        assert (await client.post("/api/v1/storage/cleanup", json={"category": "TEMPORARY"}, headers=bad_bearer)).status_code == 401
         assert (await client.post("/api/v1/telegram/webhook", json={})).status_code in (401, 503)
+
+        # Strict mode check when REQUIRE_LOGIN_FOR_DASHBOARD is explicitly enabled
+        monkeypatch.setattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", True)
+        assert (await client.get("/api/v1/ceo/dashboard")).status_code == 401
+        monkeypatch.setattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", False)
+
+        # Direct dashboard access without login works when REQUIRE_LOGIN_FOR_DASHBOARD is False
+        assert (await client.get("/api/v1/storage/classification")).status_code == 200
 
         # Stage 1: System administrator initializes AMMOS (First-Run CEO Bootstrap)
         init_status = await client.get("/api/v1/auth/setup-status")

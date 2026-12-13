@@ -95,6 +95,7 @@ class Settings(BaseSettings):
 
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    REQUIRE_LOGIN_FOR_DASHBOARD: bool = False
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

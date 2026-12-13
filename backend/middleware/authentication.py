@@ -24,11 +24,29 @@ def decode_access_token(token: str) -> Dict[str, Any]:
 
 
 async def get_current_user_context(request: Request) -> Dict[str, Any]:
-    """Extract authenticated user/agent context from Authorization header."""
+    """
+    Extract authenticated user/agent context from Authorization header.
+    When REQUIRE_LOGIN_FOR_DASHBOARD is False and no Bearer header is sent,
+    returns the direct CEO workspace context so the dashboard opens without login.
+    Invalid Bearer tokens are always rejected with 401.
+    """
     auth_header = request.headers.get("Authorization")
-    if not auth_header or not auth_header.startswith("Bearer "):
+    if auth_header:
+        if not auth_header.startswith("Bearer "):
+            raise AuthenticationError(message="Authentication required. Missing or invalid Authorization header.")
+        token = auth_header.split(" ", 1)[1].strip()
+        if not token:
+            raise AuthenticationError(message="Authentication required. Empty Bearer token.")
+        return decode_access_token(token)
+
+    if getattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", False):
         raise AuthenticationError(message="Authentication required. Missing or invalid Authorization header.")
 
-    token = auth_header.split(" ")[1]
-    payload = decode_access_token(token)
-    return payload
+    return {
+        "sub": "workspace-ceo",
+        "email": "ceo@ydb.ai",
+        "role": "CEO",
+        "full_name": "Gaurav",
+        "is_superuser": True,
+        "auth_mode": "DIRECT_DASHBOARD_ACCESS",
+    }

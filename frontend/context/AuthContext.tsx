@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { getBackendHost } from '../utils/apiHost';
 
 export interface UserSession {
@@ -11,6 +11,14 @@ export interface UserSession {
   role: 'CEO' | 'ADMIN' | 'EMPLOYEE';
   is_superuser: boolean;
 }
+
+const DEFAULT_WORKSPACE_USER: UserSession = {
+  id: 'workspace-ceo',
+  email: 'ceo@ydb.ai',
+  full_name: 'Gaurav',
+  role: 'CEO',
+  is_superuser: true,
+};
 
 interface AuthContextType {
   user: UserSession | null;
@@ -25,60 +33,30 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserSession | null>(null);
+  const [user, setUser] = useState<UserSession | null>(DEFAULT_WORKSPACE_USER);
   const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
-    const checkSession = async () => {
-      try {
-        // Check system setup status
-        const setupRes = await fetch(`${getBackendHost()}/api/v1/auth/setup-status`);
+    try {
+      const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
+      const storedUser = localStorage.getItem('ammos_user') || sessionStorage.getItem('ammos_user');
 
-        if (setupRes.ok) {
-          const setupData = await setupRes.json();
-          if (!setupData.initialized && pathname !== '/setup') {
-            router.push('/setup');
-            setIsLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // Fallback gracefully
+      if (storedToken && storedUser) {
+        setToken(storedToken);
+        setUser(JSON.parse(storedUser));
+      } else {
+        setToken(null);
+        setUser(DEFAULT_WORKSPACE_USER);
       }
-
-      try {
-        const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
-        const storedUser = localStorage.getItem('ammos_user') || sessionStorage.getItem('ammos_user');
-
-        if (storedToken && storedUser) {
-          setToken(storedToken);
-          setUser(JSON.parse(storedUser));
-        } else {
-          setToken(null);
-          setUser(null);
-        }
-      } catch (e) {
-        console.error('Session check error:', e);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    checkSession();
-  }, [pathname, router]);
-
-  // Protection Guard Effect
-  useEffect(() => {
-    if (!isLoading) {
-      if (!user && pathname !== '/login' && pathname !== '/setup') {
-        router.push('/login');
-      }
+    } catch (e) {
+      console.error('Session restore warning:', e);
+      setUser(DEFAULT_WORKSPACE_USER);
+    } finally {
+      setIsLoading(false);
     }
-  }, [user, isLoading, pathname, router]);
-
+  }, []);
 
   const login = async (email: string, password: string, rememberMe: boolean = false): Promise<boolean> => {
     try {
@@ -103,7 +81,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         router.push('/dashboard');
         return true;
-
       }
       return false;
     } catch {
@@ -112,20 +89,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    setUser(null);
-    setToken(null);
     localStorage.removeItem('ammos_auth_token');
     localStorage.removeItem('ammos_user');
     sessionStorage.removeItem('ammos_auth_token');
     sessionStorage.removeItem('ammos_user');
-    router.push('/login');
+    setToken(null);
+    setUser(DEFAULT_WORKSPACE_USER);
+    router.push('/dashboard');
   };
 
   const verifyCEOPin = async (pin: string): Promise<boolean> => {
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      const activeToken =
+        token ||
+        (typeof window !== 'undefined'
+          ? localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token')
+          : null);
+      if (activeToken) {
+        headers.Authorization = `Bearer ${activeToken}`;
+      }
       const res = await fetch(`${getBackendHost()}/api/v1/auth/verify-pin`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ pin_or_password: pin }),
       });
 
@@ -140,7 +126,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         token,
-        isAuthenticated: !!user,
+        isAuthenticated: true,
         isLoading,
         login,
         logout,
