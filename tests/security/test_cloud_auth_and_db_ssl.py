@@ -411,7 +411,51 @@ async def test_ceo_password_recovery_flow_security_and_persistence(isolated_pers
 
     # 9. Verify PostgreSQL SQL migrations include soft-delete parity columns matching ORM User/Role/APIKey
     mig1 = Path("database/migrations/versions/00001_group_a_identity.sql").read_text(encoding="utf-8")
+    mig18 = Path("database/migrations/versions/00018_revops_enterprise_core.sql").read_text(encoding="utf-8")
     mig24 = Path("database/migrations/versions/00024_identity_soft_delete_columns.sql").read_text(encoding="utf-8")
     assert "is_deleted" in mig1 and "deleted_at" in mig1
+    assert "duplicate_object" in mig18
     assert "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_deleted" in mig24
     assert "ALTER TABLE roles ADD COLUMN IF NOT EXISTS is_deleted" in mig24
+
+
+@pytest.mark.asyncio
+async def test_telegram_config_aliases_status_and_redaction(monkeypatch):
+    """Verify Telegram alias resolution, RBAC status endpoint, error redaction, and safe failure without leaking tokens."""
+    from backend.config import settings
+    from backend.integrations.telegram_bot import TelegramBotIntegration
+    from backend.middleware.error_handler import _redact_sensitive_text
+    from tests.conftest import make_ceo_auth_headers
+
+    # 1. Verify TELEGRAM_CHAT_ID fallback works when TELEGRAM_CEO_CHAT_ID is unset
+    monkeypatch.setattr(settings, "TELEGRAM_BOT_TOKEN", "123456:FAKE_TEST_BOT_TOKEN_DO_NOT_USE")
+    monkeypatch.setattr(settings, "TELEGRAM_CEO_CHAT_ID", None)
+    monkeypatch.setattr(settings, "TELEGRAM_CHAT_ID", "987654321")
+    monkeypatch.setattr(settings, "TELEGRAM_WEBHOOK_SECRET", None)
+
+    bot = TelegramBotIntegration()
+    assert bot.is_configured() is True
+    assert bot.chat_id == "987654321"
+    cfg_status = bot.get_configuration_status()
+    assert cfg_status["configured"] is True
+    assert cfg_status["webhook_secret_present"] is False
+    assert "FAKE_TEST_BOT_TOKEN" not in str(cfg_status)
+
+    # 2. Verify /api/v1/telegram/status enforces RBAC and never returns secrets
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        unauth = await client.get("/api/v1/telegram/status")
+        assert unauth.status_code == 401
+
+        auth = await client.get("/api/v1/telegram/status", headers=make_ceo_auth_headers())
+        assert auth.status_code == 200
+        body = auth.json()
+        assert body["expected_env_vars"]["chat_id_primary"] == "TELEGRAM_CEO_CHAT_ID"
+        assert "FAKE_TEST_BOT_TOKEN" not in auth.text
+
+    # 3. Verify error handler redaction strips DB passwords and Telegram bot tokens
+    leaked = "postgresql+asyncpg://ammos:SuperSecretPW@db.render.com/db bot123456:AAHSecretTokenPayload123456"
+    redacted = _redact_sensitive_text(leaked)
+    assert "SuperSecretPW" not in redacted
+    assert "AAHSecretTokenPayload" not in redacted
+    assert "://ammos:***@" in redacted
+    assert "bot***" in redacted

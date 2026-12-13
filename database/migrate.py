@@ -8,7 +8,7 @@ import glob
 import os
 from typing import Dict, Any, List
 from sqlalchemy import inspect, text
-from backend.database import Base, build_async_engine
+from backend.database import Base, build_async_engine, ensure_identity_schema_parity
 from backend.config import settings
 import backend.models  # noqa: F401
 
@@ -74,13 +74,15 @@ async def run_clean_migrations(database_url: str = settings.DATABASE_URL, use_ra
                 return inspect(sync_conn).get_table_names()
 
             tables = await conn.run_sync(_list_tables)
-            return {
-                "database_url_dialect": database_url.split("://")[0],
-                "applied_sql_files": applied_files,
-                "orm_table_count": len(Base.metadata.tables),
-                "verified_db_table_count": len(tables),
-                "tables": sorted(tables),
-            }
+        # Ensure identity soft-delete columns exist even if 00001 ran on an older schema
+        await ensure_identity_schema_parity(engine)
+        return {
+            "database_url_dialect": database_url.split("://")[0],
+            "applied_sql_files": applied_files,
+            "orm_table_count": len(Base.metadata.tables),
+            "verified_db_table_count": len(tables),
+            "tables": sorted(tables),
+        }
     finally:
         await engine.dispose()
 

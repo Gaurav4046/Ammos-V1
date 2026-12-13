@@ -87,6 +87,7 @@ class Settings(BaseSettings):
     RESEND_API_KEY: Optional[str] = None
     TELEGRAM_BOT_TOKEN: Optional[str] = None
     TELEGRAM_CEO_CHAT_ID: Optional[str] = None
+    TELEGRAM_CHAT_ID: Optional[str] = None
     TELEGRAM_WEBHOOK_SECRET: Optional[str] = None
 
     # Security & CORS Settings (never allow wildcard "*" with credentials)

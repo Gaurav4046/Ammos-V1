@@ -39,6 +39,14 @@ services:
         sync: false
       - key: OLLAMA_MODEL
         value: qwen2.5:7b
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CEO_CHAT_ID
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: CEO_PASSWORD_RESET_TOKEN
+        sync: false
 
   - type: web
     name: ammos-frontend

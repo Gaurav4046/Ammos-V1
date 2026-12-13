@@ -12,7 +12,7 @@ import hashlib
 from typing import Optional, Dict, Any, List
 from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 from jose import jwt, JWTError
 
 from backend.config import settings
@@ -51,7 +51,10 @@ class IdentityService:
     def _ensure_storage_dir(self):
         storage_dir = os.path.dirname(IDENTITY_STORE_FILE)
         if not os.path.exists(storage_dir):
-            os.makedirs(storage_dir, exist_ok=True)
+            try:
+                os.makedirs(storage_dir, exist_ok=True)
+            except OSError as exc:
+                logger.warning("Could not initialize local identity storage directory", error=str(exc))
 
     def _load_identity_store(self) -> Dict[str, Any]:
         if not os.path.exists(IDENTITY_STORE_FILE):
@@ -84,8 +87,20 @@ class IdentityService:
         return role_obj
 
     async def _db_get_user_by_email(self, email_clean: str) -> Optional[User]:
-        stmt = select(User).where(User.email == email_clean, User.is_deleted == False)
+        stmt = select(User).where(func.lower(User.email) == email_clean, User.is_deleted == False)
         return (await self.db.execute(stmt)).scalar_one_or_none()
+
+    async def _self_heal_identity_schema_if_needed(self) -> bool:
+        """Repair missing identity tables/soft-delete columns on existing DB sessions if migrations were deferred."""
+        if not self._has_real_db():
+            return False
+        from backend.database import ensure_identity_schema_parity
+
+        await self.db.rollback()
+        conn = await self.db.connection()
+        await ensure_identity_schema_parity(conn=conn)
+        await self.db.commit()
+        return True
 
     async def _db_get_user_role(self, user_obj: User) -> str:
         stmt = (
@@ -914,7 +929,25 @@ class IdentityService:
         Securely reset an active CEO account password using a one-time env token.
         Updates the real `users.password_hash` record in PostgreSQL, consumes the token digest,
         synchronizes `identity_store.json`, and records non-secret audit logs.
+        Automatically heals missing identity columns/tables if a Render DB skipped startup migrations.
         """
+        try:
+            return await self._recover_ceo_password_impl(email=email, reset_token=reset_token, new_password=new_password)
+        except Exception as exc:
+            err_lower = str(exc).lower()
+            is_schema_mismatch = any(
+                marker in err_lower
+                for marker in ("is_deleted", "undefinedcolumn", "undefinedtable", "does not exist", "no such column", "no such table")
+            )
+            if self._has_real_db() and is_schema_mismatch:
+                logger.warning("Identity DB schema parity mismatch detected during recovery; attempting idempotent repair")
+                await self._self_heal_identity_schema_if_needed()
+                return await self._recover_ceo_password_impl(email=email, reset_token=reset_token, new_password=new_password)
+            raise
+
+    async def _recover_ceo_password_impl(
+        self, email: str, reset_token: str, new_password: str
+    ) -> Dict[str, Any]:
         email_clean = (email or "").strip().lower()
         configured_token = self._get_configured_ceo_reset_token()
         if not configured_token:

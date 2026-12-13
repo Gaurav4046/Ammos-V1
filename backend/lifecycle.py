@@ -43,6 +43,14 @@ async def lifespan(app: FastAPI):
     # Bind end-to-end workflow subscribers
     register_workflow_subscribers()
 
+    # Best-effort startup identity schema parity check (non-fatal when DB is offline in local unit tests)
+    try:
+        import asyncio
+        from backend.database import ensure_identity_schema_parity
+        await asyncio.wait_for(ensure_identity_schema_parity(), timeout=2.0)
+    except Exception as exc:
+        logger.debug("Deferred startup identity schema parity check", reason=type(exc).__name__)
+
     logger.info("Application startup sequence completed successfully")
 
     yield

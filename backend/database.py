@@ -7,6 +7,7 @@ Async SQLAlchemy 2.0 configuration for Supabase PostgreSQL.
 import ssl as _ssl
 from typing import AsyncGenerator, Dict, Any, Tuple
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -99,6 +100,51 @@ async def init_db_schema() -> None:
     import backend.models  # noqa: F401
     async with async_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+
+async def _apply_identity_schema_parity(conn) -> None:
+    """Create missing identity tables and add missing PostgreSQL soft-delete columns on an open AsyncConnection."""
+    from backend.models import identity as _identity_models  # noqa: F401
+
+    identity_tables = [
+        _identity_models.User.__table__,
+        _identity_models.Role.__table__,
+        _identity_models.Permission.__table__,
+        _identity_models.UserRole.__table__,
+        _identity_models.RolePermission.__table__,
+        _identity_models.Session.__table__,
+        _identity_models.APIKey.__table__,
+        _identity_models.UserMetadata.__table__,
+    ]
+    await conn.run_sync(lambda sync_conn: Base.metadata.create_all(sync_conn, tables=identity_tables))
+    if conn.dialect.name == "postgresql":
+        for ddl in (
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN NOT NULL DEFAULT FALSE",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE NULL",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_by UUID NULL",
+            "CREATE INDEX IF NOT EXISTS idx_users_is_deleted ON users(is_deleted)",
+            "ALTER TABLE roles ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN NOT NULL DEFAULT FALSE",
+            "ALTER TABLE roles ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE NULL",
+            "CREATE INDEX IF NOT EXISTS idx_roles_is_deleted ON roles(is_deleted)",
+            "ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN NOT NULL DEFAULT FALSE",
+            "ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE NULL",
+            "CREATE INDEX IF NOT EXISTS idx_api_keys_is_deleted ON api_keys(is_deleted)",
+        ):
+            await conn.execute(text(ddl))
+
+
+async def ensure_identity_schema_parity(target_engine=None, conn=None) -> None:
+    """
+    Idempotently create missing identity tables and ensure PostgreSQL `users`, `roles`,
+    and `api_keys` include soft-delete columns (`is_deleted`, `deleted_at`, `deleted_by`)
+    matching ORM models so existing Render PostgreSQL DBs never fail with UndefinedColumnError.
+    """
+    if conn is not None:
+        await _apply_identity_schema_parity(conn)
+        return
+    eng = target_engine or async_engine
+    async with eng.begin() as managed_conn:
+        await _apply_identity_schema_parity(managed_conn)
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:

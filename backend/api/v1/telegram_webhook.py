@@ -123,6 +123,17 @@ async def send_card(body: SendCardRequest):
     return {"message_id": msg_id, "status": "DISPATCHED"}
 
 
+@telegram_api_router.get(
+    "/status",
+    status_code=status.HTTP_200_OK,
+    summary="Check Non-Secret Telegram Command Center Configuration Status",
+    dependencies=[Depends(require_permissions([PermissionCode.APPROVAL_DECIDE]))],
+)
+async def telegram_status():
+    """Return Telegram configuration readiness without exposing tokens or secrets."""
+    return telegram_bot.get_configuration_status()
+
+
 @telegram_api_router.post(
     "/test-alert",
     status_code=status.HTTP_200_OK,

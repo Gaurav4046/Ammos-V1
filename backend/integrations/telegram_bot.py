@@ -25,7 +25,7 @@ class TelegramBotIntegration:
 
     @property
     def chat_id(self) -> Optional[str]:
-        cid = self._explicit_chat_id or settings.TELEGRAM_CEO_CHAT_ID
+        cid = self._explicit_chat_id or settings.TELEGRAM_CEO_CHAT_ID or settings.TELEGRAM_CHAT_ID
         if not cid or cid.startswith("MOCK_") or cid.startswith("replace-with"):
             return None
         return cid
@@ -33,9 +33,42 @@ class TelegramBotIntegration:
     def is_configured(self) -> bool:
         return bool(self.bot_token and self.chat_id)
 
+    def get_configuration_status(self) -> Dict[str, Any]:
+        """Return non-secret Telegram configuration diagnostic state and expected environment variable names."""
+        return {
+            "configured": self.is_configured(),
+            "bot_token_present": bool(self.bot_token),
+            "chat_id_present": bool(self.chat_id),
+            "webhook_secret_present": bool(settings.TELEGRAM_WEBHOOK_SECRET),
+            "expected_env_vars": {
+                "bot_token": "TELEGRAM_BOT_TOKEN",
+                "chat_id_primary": "TELEGRAM_CEO_CHAT_ID",
+                "chat_id_alias": "TELEGRAM_CHAT_ID",
+                "webhook_secret": "TELEGRAM_WEBHOOK_SECRET",
+            },
+        }
+
+    async def verify_bot_connection(self) -> Dict[str, Any]:
+        """Verify Telegram Bot API token via /getMe without exposing token or secret values."""
+        if not self.bot_token:
+            return {"ok": False, "status_code": None, "detail": "TELEGRAM_BOT_TOKEN is not configured."}
+        url = f"https://api.telegram.org/bot{self.bot_token}/getMe"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            try:
+                resp = await client.get(url)
+                data = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}
+                bot_user = (data.get("result") or {}).get("username") if isinstance(data, dict) else None
+                return {
+                    "ok": bool(resp.status_code == 200 and data.get("ok")),
+                    "status_code": resp.status_code,
+                    "bot_username": bot_user,
+                }
+            except Exception as exc:
+                return {"ok": False, "status_code": None, "detail": f"Network error: {type(exc).__name__}"}
+
     async def _post_telegram(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         if not self.is_configured():
-            logger.info("Telegram dispatch skipped (TELEGRAM_BOT_TOKEN / TELEGRAM_CEO_CHAT_ID not configured)")
+            logger.info("Telegram dispatch skipped (TELEGRAM_BOT_TOKEN / TELEGRAM_CEO_CHAT_ID / TELEGRAM_CHAT_ID not configured)")
             return {"status": "SKIPPED_NOT_CONFIGURED", "message_id": None}
 
         url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
@@ -148,8 +181,18 @@ class TelegramBotIntegration:
         if meta_str:
             text_content += f"\n*Details:*\n{meta_str}\n"
 
-        res = await self._post_telegram({"chat_id": self.chat_id, "text": text_content, "parse_mode": "Markdown"})
-        return {**res, "event_type": event_type, "chat_id": self.chat_id, "text": text_content}
+        try:
+            res = await self._post_telegram({"chat_id": self.chat_id, "text": text_content, "parse_mode": "Markdown"})
+            return {**res, "event_type": event_type, "chat_id_configured": bool(self.chat_id), "text": text_content}
+        except Exception as exc:
+            logger.warning("Telegram send_event_alert failed", error=str(exc))
+            return {
+                "status": "DELIVERY_FAILED",
+                "message_id": None,
+                "event_type": event_type,
+                "chat_id_configured": bool(self.chat_id),
+                "error": str(exc),
+            }
 
 
 telegram_bot = TelegramBotIntegration()

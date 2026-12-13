@@ -2,23 +2,28 @@
 -- System: AMMOS AI Revenue Operating System
 -- Version: 2.0-revenue-os
 
--- Create Client Status Type
-CREATE TYPE client_lifecycle_status AS ENUM (
-    'LEAD',
-    'PROSPECT',
-    'QUALIFIED',
-    'PROPOSAL',
-    'NEGOTIATION',
-    'WON',
-    'ONBOARDING',
-    'ACTIVE',
-    'MAINTENANCE',
-    'UPSELL',
-    'RENEWAL',
-    'CLOSED',
-    'LOST',
-    'DORMANT'
-);
+-- Create Client Status Type (idempotent across repeated migrations / pre-created enums)
+DO $$
+BEGIN
+    CREATE TYPE client_lifecycle_status AS ENUM (
+        'LEAD',
+        'PROSPECT',
+        'QUALIFIED',
+        'PROPOSAL',
+        'NEGOTIATION',
+        'WON',
+        'ONBOARDING',
+        'ACTIVE',
+        'MAINTENANCE',
+        'UPSELL',
+        'RENEWAL',
+        'CLOSED',
+        'LOST',
+        'DORMANT'
+    );
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
 
 -- Clients Table
 CREATE TABLE IF NOT EXISTS clients (
