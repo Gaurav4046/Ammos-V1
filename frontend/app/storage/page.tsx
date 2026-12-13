@@ -40,16 +40,18 @@ export default function StoragePage() {
     try {
       const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
       const headers: Record<string, string> = storedToken ? { Authorization: `Bearer ${storedToken}` } : {};
-      const [mRes, cRes] = await Promise.all([
-        fetch(`${getBackendHost()}/api/v1/storage/metrics`, { headers }),
-        fetch(`${getBackendHost()}/api/v1/storage/classification`, { headers })
-      ]);
+      const mRes = await fetch(`${getBackendHost()}/api/v1/storage/metrics`, { headers });
 
-      if (mRes.ok && cRes.ok) {
+      if (mRes.ok) {
         setMetrics(await mRes.json());
-        setClassification(await cRes.json());
       } else {
         showToast('Authorization or fetch error loading Storage Manager metrics', 'error');
+      }
+      if (storedToken) {
+        const cRes = await fetch(`${getBackendHost()}/api/v1/storage/classification`, { headers });
+        if (cRes.ok) {
+          setClassification(await cRes.json());
+        }
       }
     } catch (err) {
       showToast('Error connecting to Storage Manager backend', 'error');

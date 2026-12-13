@@ -452,7 +452,7 @@ async def test_telegram_config_aliases_status_and_redaction(monkeypatch):
         monkeypatch.setattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", False)
 
         direct = await client.get("/api/v1/telegram/status")
-        assert direct.status_code == 200
+        assert direct.status_code == 403  # Blocked in safe demo-access mode (requires APPROVAL_DECIDE)
 
         auth = await client.get("/api/v1/telegram/status", headers=make_ceo_auth_headers())
         assert auth.status_code == 200

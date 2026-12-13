@@ -125,6 +125,18 @@ ROLE_PERMISSIONS_MAP = {
         PermissionCode.PRODUCT_READ,
         PermissionCode.WORKFLOW_READ,
     ],
+    "DEMO_ACCESS": [
+        PermissionCode.EXEC_READ,
+        PermissionCode.RESEARCH_READ,
+        PermissionCode.RESEARCH_SUBMIT,
+        PermissionCode.PRODUCT_READ,
+        PermissionCode.PRODUCT_CREATE,
+        PermissionCode.PRODUCT_UPDATE,
+        PermissionCode.WORKFLOW_READ,
+        PermissionCode.WORKFLOW_TRIGGER,
+        PermissionCode.APPROVAL_READ,
+        PermissionCode.FINANCE_READ,
+    ],
 }
 
 

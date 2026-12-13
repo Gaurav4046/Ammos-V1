@@ -43,10 +43,11 @@ async def get_current_user_context(request: Request) -> Dict[str, Any]:
         raise AuthenticationError(message="Authentication required. Missing or invalid Authorization header.")
 
     return {
-        "sub": "workspace-ceo",
-        "email": "ceo@ydb.ai",
-        "role": "CEO",
-        "full_name": "Gaurav",
-        "is_superuser": True,
-        "auth_mode": "DIRECT_DASHBOARD_ACCESS",
+        "sub": "demo-viewer",
+        "email": "demo@ammos.local",
+        "role": "DEMO_ACCESS",
+        "full_name": "AMMOS Demo Viewer",
+        "is_superuser": False,
+        "is_demo_session": True,
+        "auth_mode": "SAFE_DEMO_ACCESS",
     }

@@ -77,7 +77,7 @@ async def decide_approval(approval_id: uuid.UUID, body: DecideApprovalBody, db: 
 @agency_approval_api_router.get(
     "/pending",
     summary="Get Pending Human Approval Requests",
-    dependencies=[Depends(require_permissions([PermissionCode.EXEC_OVERRIDE]))],
+    dependencies=[Depends(require_permissions([PermissionCode.APPROVAL_READ]))],
 )
 async def get_pending_approvals(db: AsyncSession = Depends(get_db)):
     """Fetch list of all pending human approval requests."""

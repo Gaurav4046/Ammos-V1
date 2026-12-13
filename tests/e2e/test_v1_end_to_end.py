@@ -124,8 +124,17 @@ async def test_phase10_end_to_end_v1_demonstration(clean_v1_env, monkeypatch):
         assert (await client.get("/api/v1/ceo/dashboard")).status_code == 401
         monkeypatch.setattr(settings, "REQUIRE_LOGIN_FOR_DASHBOARD", False)
 
-        # Direct dashboard access without login works when REQUIRE_LOGIN_FOR_DASHBOARD is False
-        assert (await client.get("/api/v1/storage/classification")).status_code == 200
+        # Direct dashboard access without login uses SAFE_DEMO_ACCESS (read/workflow preview allowed; admin/secrets/destructive blocked with 403)
+        assert (await client.get("/api/v1/ceo/dashboard")).status_code == 200
+        assert (await client.get("/api/v2/opportunities/")).status_code == 200
+        assert (await client.get("/api/v1/storage/metrics")).status_code == 200
+        me_demo = await client.get("/api/v1/auth/me")
+        assert me_demo.status_code == 200 and me_demo.json()["role"] == "DEMO_ACCESS"
+        assert (await client.get("/api/v1/settings/secrets")).status_code == 403
+        assert (await client.get("/api/v1/auth/users")).status_code == 403
+        assert (await client.get("/api/v1/storage/classification")).status_code == 403
+        assert (await client.post("/api/v1/storage/cleanup", json={"category": "TEMPORARY"})).status_code == 403
+        assert (await client.post("/api/v1/billing/checkout-session", json={"proposal_id": "p1"})).status_code == 403
 
         # Stage 1: System administrator initializes AMMOS (First-Run CEO Bootstrap)
         init_status = await client.get("/api/v1/auth/setup-status")

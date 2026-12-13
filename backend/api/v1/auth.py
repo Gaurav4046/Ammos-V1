@@ -110,7 +110,16 @@ async def get_me(
     user_ctx: dict = Depends(get_current_user_context),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get active authenticated session context."""
+    """Get active session context (sanitized in public demo mode)."""
+    if user_ctx.get("is_demo_session"):
+        return {
+            "id": "demo-viewer",
+            "email": "demo@ammos.local",
+            "full_name": "AMMOS Demo Viewer",
+            "role": "DEMO_ACCESS",
+            "is_superuser": False,
+            "is_demo_session": True,
+        }
     service = IdentityService(db)
     return await service.get_me_async(user_ctx)
 
@@ -121,7 +130,9 @@ async def update_profile(
     user_ctx: dict = Depends(get_current_user_context),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update profile settings for current user."""
+    """Update profile settings for authenticated user (disabled in public demo mode)."""
+    if user_ctx.get("is_demo_session"):
+        raise HTTPException(status_code=403, detail="Authenticated session required; profile updates are disabled in demo mode.")
     service = IdentityService(db)
     res = await service.update_profile_async(user_ctx.get("email"), body.model_dump(exclude_unset=True))
     return res
@@ -133,7 +144,9 @@ async def change_password(
     user_ctx: dict = Depends(get_current_user_context),
     db: AsyncSession = Depends(get_db),
 ):
-    """Change user password requiring current password verification."""
+    """Change user password requiring current password verification (disabled in public demo mode)."""
+    if user_ctx.get("is_demo_session"):
+        raise HTTPException(status_code=403, detail="Authenticated session required; password changes are disabled in demo mode.")
     service = IdentityService(db)
     res = await service.change_password_async(user_ctx.get("email"), body.current_password, body.new_password)
     return res
@@ -160,6 +173,8 @@ async def list_users(
     db: AsyncSession = Depends(get_db),
 ):
     """List all registered users in the organization."""
+    if user_ctx.get("is_demo_session"):
+        raise HTTPException(status_code=403, detail="Authenticated CEO/Admin role required.")
     service = IdentityService(db)
     res = await service.list_users_async(user_ctx.get("role", ""))
     return res
@@ -172,6 +187,8 @@ async def create_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Create new Admin, Manager, Employee, or Viewer account."""
+    if user_ctx.get("is_demo_session"):
+        raise HTTPException(status_code=403, detail="Authenticated CEO role required.")
     service = IdentityService(db)
     res = await service.create_user_async(user_ctx.get("role", ""), body.model_dump())
     return res
@@ -184,6 +201,8 @@ async def toggle_user_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Toggle user active status."""
+    if user_ctx.get("is_demo_session"):
+        raise HTTPException(status_code=403, detail="Authenticated CEO role required.")
     service = IdentityService(db)
     res = await service.set_user_status_async(user_ctx.get("role", ""), body.target_email, body.is_active)
     return res
@@ -196,7 +215,7 @@ async def verify_ceo_pin(
     db: AsyncSession = Depends(get_db),
 ):
     """Validate CEO PIN/Password against authenticated CEO's stored PBKDF2 hash."""
-    if str(user_ctx.get("role", "")).upper() != "CEO" and not user_ctx.get("is_superuser"):
+    if user_ctx.get("is_demo_session") or (str(user_ctx.get("role", "")).upper() != "CEO" and not user_ctx.get("is_superuser")):
         raise HTTPException(status_code=403, detail="CEO role required for step-up verification.")
     service = IdentityService(db)
     valid = await service.verify_ceo_pin(body.pin_or_password, email=user_ctx.get("email"))

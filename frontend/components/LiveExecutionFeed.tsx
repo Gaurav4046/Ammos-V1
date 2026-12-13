@@ -45,6 +45,14 @@ export const LiveExecutionFeed: React.FC<LiveExecutionFeedProps> = ({ taskId, to
       setConnectionStatus(reconnectAttempts.current > 0 ? 'RECONNECTING' : 'CONNECTING');
 
       const authToken = token || localStorage.getItem('ammos_auth_token') || localStorage.getItem('access_token') || '';
+      if (!authToken) {
+        setConnectionStatus('UNAVAILABLE');
+        setLogs((prev) => [
+          ...prev,
+          `[INFO] ${new Date().toLocaleTimeString()} - Real-time WebSocket stream requires authenticated session (Static Polling Active)`,
+        ]);
+        return;
+      }
       const wsUrl = `${getBackendWsHost()}/ws/execution/${taskId}?token=${encodeURIComponent(authToken)}`;
 
       try {

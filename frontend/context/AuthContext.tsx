@@ -8,16 +8,16 @@ export interface UserSession {
   id: string;
   email: string;
   full_name: string;
-  role: 'CEO' | 'ADMIN' | 'EMPLOYEE';
+  role: 'CEO' | 'ADMIN' | 'EMPLOYEE' | 'DEMO_ACCESS';
   is_superuser: boolean;
 }
 
 const DEFAULT_WORKSPACE_USER: UserSession = {
-  id: 'workspace-ceo',
-  email: 'ceo@ydb.ai',
-  full_name: 'Gaurav',
-  role: 'CEO',
-  is_superuser: true,
+  id: 'demo-viewer',
+  email: 'demo@ammos.local',
+  full_name: 'AMMOS Demo',
+  role: 'DEMO_ACCESS',
+  is_superuser: false,
 };
 
 interface AuthContextType {

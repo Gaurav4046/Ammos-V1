@@ -41,9 +41,14 @@ async def create_checkout_session(
 ):
     """
     Create a Stripe Checkout Session for an approved proposal.
-    Requires authenticated JWT session.
+    Requires authenticated JWT session (blocked in public demo mode).
     Creating a checkout session DOES NOT mark the proposal as PAID.
     """
+    if user_ctx.get("is_demo_session"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Authenticated user session required for billing checkout operations.",
+        )
     try:
         result = stripe_billing_service.create_checkout_session(
             proposal_id=request_data.proposal_id,

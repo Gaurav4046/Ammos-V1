@@ -12,7 +12,7 @@ from scripts.repo_audit_tool import run_repo_audit
 repo_health_router = APIRouter(
     prefix="/repository",
     tags=["Repository Health"],
-    dependencies=[Depends(require_permissions([PermissionCode.SECURITY_AUDIT]))],
+    dependencies=[Depends(require_permissions([PermissionCode.EXEC_READ]))],
 )
 
 @repo_health_router.get("/health")

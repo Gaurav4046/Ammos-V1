@@ -57,8 +57,9 @@ export default function SettingsPage() {
 
   const fetchSecretsStatus = async () => {
     if (user?.role !== 'CEO') return;
+    const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
+    if (!storedToken) return;
     try {
-      const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
       const res = await fetch(`${getBackendHost()}/api/v1/settings/secrets`, {
         headers: { Authorization: `Bearer ${storedToken}` }
       });
@@ -73,9 +74,10 @@ export default function SettingsPage() {
 
   const fetchUsers = async () => {
     if (user?.role !== 'CEO' && user?.role !== 'ADMIN') return;
+    const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
+    if (!storedToken) return;
     setLoadingUsers(true);
     try {
-      const storedToken = localStorage.getItem('ammos_auth_token') || sessionStorage.getItem('ammos_auth_token');
       const res = await fetch(`${getBackendHost()}/api/v1/auth/users`, {
         headers: { Authorization: `Bearer ${storedToken}` }
       });
