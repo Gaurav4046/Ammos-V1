@@ -73,6 +73,12 @@ class ToggleUserStatusRequest(BaseModel):
     is_active: bool
 
 
+class CEOPasswordRecoveryRequest(BaseModel):
+    email: str
+    reset_token: str
+    new_password: str
+
+
 @auth_router.get("/setup-status", summary="Check if First Setup Wizard completed")
 async def get_setup_status(db: AsyncSession = Depends(get_db)):
     """Returns status of system initialization."""
@@ -130,6 +136,21 @@ async def change_password(
     """Change user password requiring current password verification."""
     service = IdentityService(db)
     res = await service.change_password_async(user_ctx.get("email"), body.current_password, body.new_password)
+    return res
+
+
+@auth_router.post("/recover-ceo-password", summary="Recover CEO Password via One-Time Environment Reset Token")
+async def recover_ceo_password(
+    body: CEOPasswordRecoveryRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Verify one-time CEO_PASSWORD_RESET_TOKEN, reset CEO users.password_hash in SQL DB, and sync identity store."""
+    service = IdentityService(db)
+    res = await service.recover_ceo_password_async(
+        email=body.email,
+        reset_token=body.reset_token,
+        new_password=body.new_password,
+    )
     return res
 
 

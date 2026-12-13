@@ -174,7 +174,7 @@ class IdentityService:
                 raise AuthorizationError(message="Invalid or missing setup bootstrap token.")
 
         email = setup_data.get("email", "").strip().lower()
-        password = setup_data.get("password", "")
+        password = (setup_data.get("password") or "").strip()
         if not email or "@" not in email:
             raise BusinessRuleValidationError(message="A valid executive email address is required.", error_id="ERR_SETUP_EMAIL")
         if len(password) < 8:
@@ -193,7 +193,7 @@ class IdentityService:
         store = self._load_identity_store()
 
         email = setup_data.get("email", "").strip().lower()
-        password = setup_data.get("password", "")
+        password = (setup_data.get("password") or "").strip()
         full_name = setup_data.get("ceo_name", setup_data.get("full_name", "CEO Owner"))
         company_name = setup_data.get("company_name", "YDB AI Agency")
 
@@ -899,4 +899,158 @@ class IdentityService:
         })
         self._save_identity_store(store)
         return {"success": True, "message": "Password changed successfully."}
+
+    @staticmethod
+    def _get_configured_ceo_reset_token() -> str:
+        """Read one-time CEO password reset token from configuration/environment without exposing it."""
+        if settings.CEO_PASSWORD_RESET_TOKEN is not None:
+            return settings.CEO_PASSWORD_RESET_TOKEN.strip()
+        return os.environ.get("CEO_PASSWORD_RESET_TOKEN", "").strip()
+
+    async def recover_ceo_password_async(
+        self, email: str, reset_token: str, new_password: str
+    ) -> Dict[str, Any]:
+        """
+        Securely reset an active CEO account password using a one-time env token.
+        Updates the real `users.password_hash` record in PostgreSQL, consumes the token digest,
+        synchronizes `identity_store.json`, and records non-secret audit logs.
+        """
+        email_clean = (email or "").strip().lower()
+        configured_token = self._get_configured_ceo_reset_token()
+        if not configured_token:
+            logger.warning("CEO password recovery attempted while CEO_PASSWORD_RESET_TOKEN is unset")
+            raise AuthorizationError(
+                message="CEO password recovery is disabled because CEO_PASSWORD_RESET_TOKEN is not configured."
+            )
+
+        provided_clean = (reset_token or "").strip()
+        if not provided_clean or not hmac.compare_digest(provided_clean, configured_token):
+            logger.warning("CEO password recovery rejected due to invalid reset token", email=email_clean)
+            raise AuthorizationError(message="Invalid CEO password reset token.")
+
+        token_digest = hashlib.sha256(configured_token.encode("utf-8")).hexdigest()
+        store = self._load_identity_store()
+        used_tokens = list(store.get("used_reset_tokens", []))
+
+        token_already_used = token_digest in used_tokens
+        if not token_already_used and self._has_real_db():
+            consumed_stmt = (
+                select(UserMetadata.id)
+                .where(
+                    UserMetadata.key == "ceo_reset_token_used_sha256",
+                    UserMetadata.value == token_digest,
+                )
+                .limit(1)
+            )
+            if (await self.db.execute(consumed_stmt)).scalar_one_or_none() is not None:
+                token_already_used = True
+
+        if token_already_used:
+            logger.warning("CEO password recovery rejected: one-time token already consumed", email=email_clean)
+            raise AuthorizationError(
+                message="One-time CEO password reset token has already been used. Rotate CEO_PASSWORD_RESET_TOKEN to issue a new reset."
+            )
+
+        if not email_clean or "@" not in email_clean:
+            raise BusinessRuleValidationError(
+                message="A valid executive email address is required.",
+                error_id="ERR_RECOVERY_EMAIL",
+            )
+
+        clean_pwd = (new_password or "").strip()
+        if len(clean_pwd) < 8:
+            raise BusinessRuleValidationError(
+                message="New password must be at least 8 characters long.",
+                error_id="ERR_PWD_LEN",
+            )
+
+        db_user = await self._db_get_user_by_email(email_clean) if self._has_real_db() else None
+        users = store.get("users", {})
+        rec = users.get(email_clean)
+
+        if db_user is None and rec is None:
+            logger.warning("CEO password recovery rejected: target account not found", email=email_clean)
+            raise ResourceNotFoundError("User", email_clean)
+
+        meta: Dict[str, Optional[str]] = {}
+        role_name = "CEO"
+        if db_user is not None:
+            if not db_user.is_active:
+                raise AuthorizationError(message="Target CEO account is disabled.")
+            role_name = await self._db_get_user_role(db_user)
+            if role_name != "CEO" and not db_user.is_superuser:
+                logger.warning("CEO password recovery rejected for non-CEO account", email=email_clean, role=role_name)
+                raise AuthorizationError(message="Password recovery is restricted to active CEO accounts.")
+            meta = await self._db_get_user_metadata(db_user.id)
+        elif rec is not None:
+            if rec.get("is_active", True) is False:
+                raise AuthorizationError(message="Target CEO account is disabled.")
+            rec_role = str(rec.get("role", "")).upper()
+            if rec_role != "CEO" and not rec.get("is_superuser", False):
+                logger.warning("CEO password recovery rejected for non-CEO account", email=email_clean, role=rec_role)
+                raise AuthorizationError(message="Password recovery is restricted to active CEO accounts.")
+
+        pwd_info = _hash_password(clean_pwd)
+        now_iso = datetime.utcnow().isoformat()
+        combined_hash = f"{pwd_info['salt']}:{pwd_info['hash']}"
+
+        if self._has_real_db():
+            if db_user is None and rec is not None:
+                db_user = await self._db_mirror_user_record(rec)
+            db_user.password_hash = combined_hash
+            db_user.version = (db_user.version or 1) + 1
+            self.db.add(
+                UserMetadata(
+                    user_id=db_user.id,
+                    key="ceo_reset_token_used_sha256",
+                    value=token_digest,
+                    attributes={"consumed_at": now_iso, "event": "CEO_PASSWORD_RECOVERY_EXECUTED"},
+                )
+            )
+            await self._db_upsert_user_metadata(
+                db_user.id,
+                {"last_password_recovery_at": now_iso},
+            )
+            await self.db.flush()
+
+        if rec is None and db_user is not None:
+            rec = {
+                "id": str(db_user.id),
+                "email": db_user.email,
+                "full_name": db_user.full_name,
+                "company_name": meta.get("company") or "YDB AI Enterprise",
+                "company": meta.get("company") or "YDB AI Enterprise",
+                "role": role_name,
+                "is_superuser": True,
+                "is_active": True,
+                "timezone": meta.get("timezone") or "UTC",
+                "currency": meta.get("currency") or "USD",
+                "language": meta.get("language") or "en",
+                "profile_photo": meta.get("profile_photo") or (db_user.avatar_url or ""),
+                "created_at": db_user.created_at.isoformat() if db_user.created_at else now_iso,
+            }
+
+        if rec is not None:
+            rec["password_hash"] = pwd_info["hash"]
+            rec["salt"] = pwd_info["salt"]
+            rec["updated_at"] = now_iso
+            store["initialized"] = True
+            store.setdefault("users", {})[email_clean] = rec
+
+        if token_digest not in used_tokens:
+            used_tokens.append(token_digest)
+        store["used_reset_tokens"] = used_tokens
+        store.setdefault("audit_logs", []).append({
+            "event": "CEO_PASSWORD_RECOVERY_EXECUTED",
+            "email": email_clean,
+            "role": "CEO",
+            "timestamp": now_iso,
+        })
+        self._save_identity_store(store)
+        logger.info("CEO password recovery completed", email=email_clean, db_updated=bool(self._has_real_db()))
+        return {
+            "success": True,
+            "message": "CEO password recovered successfully.",
+            "email": email_clean,
+        }
 

@@ -27,7 +27,7 @@ async def run_clean_migrations(database_url: str = settings.DATABASE_URL, use_ra
 
     try:
         async with engine.begin() as conn:
-            if database_url.startswith("postgresql") and use_raw_sql_on_postgres:
+            if database_url.startswith(("postgresql", "postgres://")) and use_raw_sql_on_postgres:
                 await conn.execute(text('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"'))
                 has_pgvector = bool(
                     (await conn.execute(text("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'"))).scalar()

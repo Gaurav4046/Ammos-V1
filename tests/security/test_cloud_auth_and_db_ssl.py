@@ -244,3 +244,174 @@ def test_cloud_postgres_url_normalization_and_ssl_mapping():
     # Build engine succeeds cleanly without asyncpg sslmode error
     eng = build_async_engine("postgresql://u:p@ep-cool.neon.tech/neondb?sslmode=require&channel_binding=require")
     assert eng.dialect.name == "postgresql"
+
+
+@pytest.mark.asyncio
+async def test_ceo_password_recovery_flow_security_and_persistence(isolated_persistent_auth_env, monkeypatch):
+    """Verify token-gated one-time CEO password recovery updates SQL DB, syncs JSON store, logs audit, and rejects abuse."""
+    import json
+    from pathlib import Path
+    from sqlalchemy import select
+    from backend.config import settings
+    from backend.models.identity import User
+
+    id_file = isolated_persistent_auth_env["id_file"]
+    sf = isolated_persistent_auth_env["session_factory"]
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        # 1. Seed CEO and non-CEO MANAGER user in SQL DB
+        setup_res = await client.post(
+            "/api/v1/auth/setup",
+            json={
+                "ceo_name": "Recovery CEO",
+                "company_name": "AMMOS Cloud Corp",
+                "email": "recovery-ceo@ammos.local",
+                "password": "InitialCeoPassword1!",
+            },
+        )
+        assert setup_res.status_code == 200
+        ceo_h = {"Authorization": f"Bearer {setup_res.json()['access_token']}"}
+
+        mgr_res = await client.post(
+            "/api/v1/auth/users/create",
+            headers=ceo_h,
+            json={
+                "email": "staff@ammos.local",
+                "password": "StaffPassword123!",
+                "full_name": "Regular Staff",
+                "role": "MANAGER",
+            },
+        )
+        assert mgr_res.status_code == 200
+
+        # Simulate container restart (wipe identity_store.json)
+        id_file.unlink()
+        assert not id_file.exists()
+
+        # 2. Recovery fails closed (403) when CEO_PASSWORD_RESET_TOKEN is not configured
+        monkeypatch.setattr(settings, "CEO_PASSWORD_RESET_TOKEN", None)
+        monkeypatch.delenv("CEO_PASSWORD_RESET_TOKEN", raising=False)
+        unset_res = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "recovery-ceo@ammos.local",
+                "reset_token": "any-token-value-here",
+                "new_password": "RecoveredPassword1!",
+            },
+        )
+        assert unset_res.status_code == 403
+
+        # 3. Configure one-time reset token and test invalid token (403)
+        monkeypatch.setattr(settings, "CEO_PASSWORD_RESET_TOKEN", "OneTimeStrongResetToken_2026!")
+        bad_tok_res = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "recovery-ceo@ammos.local",
+                "reset_token": "wrong-token-attempt",
+                "new_password": "RecoveredPassword1!",
+            },
+        )
+        assert bad_tok_res.status_code == 403
+
+        # 4. Reject non-existent account (404) & non-CEO account (403) without consuming valid token
+        missing_acct = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "nobody@ammos.local",
+                "reset_token": "OneTimeStrongResetToken_2026!",
+                "new_password": "RecoveredPassword1!",
+            },
+        )
+        assert missing_acct.status_code == 404
+
+        non_ceo_acct = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "staff@ammos.local",
+                "reset_token": "OneTimeStrongResetToken_2026!",
+                "new_password": "RecoveredPassword1!",
+            },
+        )
+        assert non_ceo_acct.status_code == 403
+
+        # 5. Valid CEO password recovery updates SQL DB users.password_hash & syncs identity_store.json
+        ok_res = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "recovery-ceo@ammos.local",
+                "reset_token": "OneTimeStrongResetToken_2026!",
+                "new_password": "RecoveredPassword1!",
+            },
+        )
+        assert ok_res.status_code == 200
+        assert ok_res.json()["success"] is True
+
+        # Verify SQL DB users.password_hash changed & identity_store.json re-synced without storing raw secrets
+        async with sf() as session:
+            db_ceo = (await session.execute(select(User).where(User.email == "recovery-ceo@ammos.local"))).scalar_one()
+            assert ":" in db_ceo.password_hash
+            assert "RecoveredPassword1!" not in db_ceo.password_hash
+
+        assert id_file.exists()
+        raw_store_text = id_file.read_text(encoding="utf-8")
+        assert "OneTimeStrongResetToken_2026!" not in raw_store_text
+        assert "RecoveredPassword1!" not in raw_store_text
+        store_json = json.loads(raw_store_text)
+        assert "recovery-ceo@ammos.local" in store_json["users"]
+        assert any(a.get("event") == "CEO_PASSWORD_RECOVERY_EXECUTED" for a in store_json.get("audit_logs", []))
+
+        # 6. Old password fails (401), new password logs in cleanly (200) and unlocks step-up PIN
+        assert (
+            await client.post(
+                "/api/v1/auth/login",
+                json={"email": "recovery-ceo@ammos.local", "password": "InitialCeoPassword1!"},
+            )
+        ).status_code == 401
+
+        new_login = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "recovery-ceo@ammos.local", "password": "RecoveredPassword1!"},
+        )
+        assert new_login.status_code == 200
+        assert new_login.json()["user"]["role"] == "CEO"
+        new_h = {"Authorization": f"Bearer {new_login.json()['access_token']}"}
+        assert (
+            await client.post("/api/v1/auth/verify-pin", headers=new_h, json={"pin_or_password": "RecoveredPassword1!"})
+        ).status_code == 200
+
+        # 7. One-time token reuse is blocked (403) even after another identity_store.json wipe
+        id_file.unlink()
+        reuse_res = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "recovery-ceo@ammos.local",
+                "reset_token": "OneTimeStrongResetToken_2026!",
+                "new_password": "SecondAttemptPassword2!",
+            },
+        )
+        assert reuse_res.status_code == 403
+
+        # 8. Rotating CEO_PASSWORD_RESET_TOKEN allows another single recovery
+        monkeypatch.setattr(settings, "CEO_PASSWORD_RESET_TOKEN", "RotatedSecondResetToken_2026!")
+        rotated_ok = await client.post(
+            "/api/v1/auth/recover-ceo-password",
+            json={
+                "email": "recovery-ceo@ammos.local",
+                "reset_token": "RotatedSecondResetToken_2026!",
+                "new_password": "SecondAttemptPassword2!",
+            },
+        )
+        assert rotated_ok.status_code == 200
+        assert (
+            await client.post(
+                "/api/v1/auth/login",
+                json={"email": "recovery-ceo@ammos.local", "password": "SecondAttemptPassword2!"},
+            )
+        ).status_code == 200
+
+    # 9. Verify PostgreSQL SQL migrations include soft-delete parity columns matching ORM User/Role/APIKey
+    mig1 = Path("database/migrations/versions/00001_group_a_identity.sql").read_text(encoding="utf-8")
+    mig24 = Path("database/migrations/versions/00024_identity_soft_delete_columns.sql").read_text(encoding="utf-8")
+    assert "is_deleted" in mig1 and "deleted_at" in mig1
+    assert "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_deleted" in mig24
+    assert "ALTER TABLE roles ADD COLUMN IF NOT EXISTS is_deleted" in mig24

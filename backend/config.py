@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
     SECRET_KEY: str = DEFAULT_INSECURE_SECRET
     SETUP_BOOTSTRAP_TOKEN: Optional[str] = None
+    CEO_PASSWORD_RESET_TOKEN: Optional[str] = None
 
     # Database Settings (PostgreSQL primary; SQLite+aiosqlite optional for local dev/tests)
     DATABASE_URL: str = "postgresql+asyncpg://postgres:password@localhost:5432/ammos_db"
